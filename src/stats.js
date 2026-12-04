@@ -25,7 +25,7 @@ export const evaluatorTypes = ['private', 'public', 'other'];
 export const evaluatorTypeLabels = {
   private: 'Private',
   public: 'Government',
-  other: 'Individuals & unnamed',
+  other: 'Individuals and unnamed',
 };
 
 export const evaluatorType = (name) => evaluators[canonicalName(name)]?.type || 'private';

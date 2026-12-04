@@ -639,7 +639,7 @@ export default function DataTab() {
           <div className="dt-tile-note">evaluator × model pairs</div>
         </div>
         <div className="dt-tile">
-          <div className="dt-tile-label">Named organizations</div>
+          <div className="dt-tile-label">Third-party evaluators</div>
           <div className="dt-tile-value">{summary.namedOrgs}</div>
           <div className="dt-tile-note">private + government</div>
         </div>
@@ -710,7 +710,7 @@ export default function DataTab() {
               />
             </div>
             <div>
-              <div className="dt-mini-title">Top-3 evaluators' share of engagements</div>
+              <div className="dt-mini-title">Top-3 evaluators’ share of engagements</div>
               <LabBars
                 rows={labBarRows(l => l.top3Share, l => l.topEvaluators.map(t => ({ label: t.name, value: t.n })))}
                 format={pct} max={1} onTip={onTip}
@@ -724,8 +724,7 @@ export default function DataTab() {
       <section className="dt-section">
         <h3 className="dt-section-title">For what domains?</h3>
         <p className="dt-section-sub">
-          Where each lab uses outside evaluators. Darker cells mean more of that lab's models had a
-          third-party eval in that domain.
+          How often each lab uses a third-party evaluator in each tracked eval domain.
         </p>
         <ChartCard
           title="Lab × eval domain"
@@ -760,8 +759,7 @@ export default function DataTab() {
       <section className="dt-section">
         <h3 className="dt-section-title">Which third parties are used most?</h3>
         <p className="dt-section-sub">
-          Engagements per evaluator, broken down by lab. Individuals and unnamed parties are hidden by
-          default because "Domain experts" alone would crowd out the organizations.
+          Engagements per evaluator, broken down by lab.
         </p>
         <div className="dt-grid-2">
           <ChartCard
@@ -822,7 +820,7 @@ export default function DataTab() {
       <section className="dt-section">
         <h3 className="dt-section-title">Trends over time</h3>
         <p className="dt-section-sub">
-          How the evaluator ecosystem and lab practices have changed, by model release date.
+          How the evaluator ecosystem and lab practices have changed over time.
         </p>
 
         {dates.dated < dates.total && (
@@ -886,7 +884,7 @@ export default function DataTab() {
               subtitle={scope === 'frontier'
                 ? 'Each dot is one frontier model release'
                 : frontierInfo.classified > 0
-                  ? 'Each dot is one model release. Frontier models (determined primarily using the Epoch Capabilities Index frontier trend) have are represented with filled-in dots and joined by a line.'
+                  ? 'Each dot is one model release. Frontier models (classified primarily using the Epoch Capabilities Index frontier trend) are represented with filled-in dots and joined by a line.'
                   : 'Each dot is one model release'}
               table={{
                 columns: [
@@ -910,7 +908,7 @@ export default function DataTab() {
 
             <ChartCard
               title="Recurring relationships"
-              subtitle="Share of each year's engagements where the evaluator had worked with that lab before"
+              subtitle="Percentage of engagements where the evaluator had worked with that lab before"
               table={{
                 columns: [
                   { key: 'year', label: 'Year' },
