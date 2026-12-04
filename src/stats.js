@@ -16,7 +16,7 @@ import { labsData, testCategories, evaluators } from './data';
 // Spelling variants / renames that should roll up to one evaluator.
 // Keys are names as they may appear in labsData; values are the canonical name.
 export const evaluatorAliases = {
-  "US AISI": "US CAISSI",
+  "US AISI": "US CAISSI (fka CAISI/AISI)",
 };
 
 export const canonicalName = (name) => evaluatorAliases[name] || name;

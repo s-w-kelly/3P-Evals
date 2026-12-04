@@ -330,7 +330,7 @@ export default function SafetyTestingTracker() {
           {/* Dashboard Tab Content */}
           {activeTab === 'dashboard' && (
             <>
-              <h2 className="stt-page-title">Third-Party Evals Dashboard</h2>
+              <h2 className="stt-page-title">Third-Party Evaluations Dashboard</h2>
 
               {/* Notes Section */}
               <div className={`stt-notes no-print${notesOpen ? ' is-open' : ''}`}>

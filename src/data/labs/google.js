@@ -5,12 +5,16 @@ export const google = {
   color: "#3369E8",
   models: {
     "Gemini 4 Neon": {
-      systemCard: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-4-Neon-Model-Card.pdf", // Safety & Security Report coming soon
+      systemCard: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf",
       released: "2026-11-18",
-      frontier: false,
+      frontier: true,
       autonomous: [],
-      biorisk: [],
-      cybersec: [],
+      biorisk: [
+        { evaluator: "Gray Swan", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf#page=20" },
+      ],
+      cybersec: [
+        { evaluator: "Gray Swan", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf#page=19" },
+      ],
       nuclear: [],
       redteam: [],
       scheming: [],
@@ -65,14 +69,14 @@ export const google = {
       biorisk: [
         { evaluator: "Faculty", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=31" },
         { evaluator: "Gray Swan", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=63" },
-        { evaluator: "US CAISSI", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
         { evaluator: "Domain experts", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=25" },
       ],
       cybersec: [
         { evaluator: "Faculty", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=39" },
         { evaluator: "Gray Swan", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=62" },
         { evaluator: "Trajectory", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=62" },
-        { evaluator: "US CAISSI", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
       ],
       nuclear: [
         { evaluator: "Faculty", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=31" },
@@ -85,14 +89,28 @@ export const google = {
       modelWelfare: [],
       method: [],
       misc: [
-        { evaluator: "US CAISSI", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
         { evaluator: "UK AISI", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
       ],
+    },
+    "Gemini 3.8 Flash": {
+      systemCard: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-8-Flash-Model-Card.pdf",
+      released: "2026-09-02",
+      frontier: true,
+      autonomous: [],
+      biorisk: [],
+      cybersec: [],
+      nuclear: [],
+      redteam: [],
+      scheming: [],
+      modelWelfare: [],
+      method: [],
+      misc: [],
     },
     "Gemini 3.7 Flash": {
       systemCard: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf",
       released: "2026-08-13",
-      frontier: false,
+      frontier: true,
       autonomous: [],
       biorisk: [
         { evaluator: "Gray Swan", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=33" },

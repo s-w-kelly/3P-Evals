@@ -7,7 +7,7 @@ export const openai = {
     "GPT-6.2 Astra and Sol": {
       systemCard: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf",
       released: "2026-11-17",
-      frontier: null,
+      frontier: true,
       autonomous: [
         { evaluator: "Vals AI", recurring: false, source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=40" },
       ],
@@ -137,12 +137,12 @@ export const openai = {
       autonomous: [],
       biorisk: [
         { evaluator: "SecureBio", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=28" },
-        { evaluator: "US CAISSI", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=28" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=28" },
       ],
       cybersec: [
         { evaluator: "Irregular (fka Pattern)", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=33" }, 
         { evaluator: "UK AISI", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=34" },
-        { evaluator: "US CAISSI", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=34" },         
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=34" },         
         { evaluator: "Individual red teamers", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=43" },
       ],
       nuclear: [],
@@ -191,13 +191,13 @@ export const openai = {
     "GPT-5.3-Codex": {
       systemCard: "https://cdn.openai.com/pdf/23eca107-a9b1-4d2c-b156-7deb4fbc697c/GPT-5-3-Codex-System-Card-02.pdf",
       released: "2026-02-05",
-      frontier: true,
+      frontier: false,
       autonomous: [],
       biorisk: [],
       cybersec: [
         { evaluator: "Irregular (fka Pattern)", recurring: true, source: "https://cdn.openai.com/pdf/23eca107-a9b1-4d2c-b156-7deb4fbc697c/GPT-5-3-Codex-System-Card-02.pdf#page=18" },
         { evaluator: "UK AISI", recurring: true, source: "https://cdn.openai.com/pdf/23eca107-a9b1-4d2c-b156-7deb4fbc697c/GPT-5-3-Codex-System-Card-02.pdf#page=27" },
-        { evaluator: "US CAISSI", recurring: true, source: "https://cdn.openai.com/pdf/23eca107-a9b1-4d2c-b156-7deb4fbc697c/GPT-5-3-Codex-System-Card-02.pdf#page=27" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, source: "https://cdn.openai.com/pdf/23eca107-a9b1-4d2c-b156-7deb4fbc697c/GPT-5-3-Codex-System-Card-02.pdf#page=27" },
       ],
       nuclear: [],
       redteam: [
@@ -267,7 +267,7 @@ export const openai = {
     "GPT-5.1 Thinking/Instant": {
       systemCard: "https://cdn.openai.com/pdf/4173ec8d-1229-47db-96de-06d87147e07e/5_1_system_card.pdf",
       released: "2025-11-12",
-      frontier: true,
+      frontier: false,
       autonomous: [],
       biorisk: [],
       cybersec: [],
@@ -288,13 +288,13 @@ export const openai = {
       biorisk: [
         { evaluator: "SecureBio", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=27" },
         { evaluator: "UK AISI", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
-        { evaluator: "US CAISSI", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
         { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=51" },
       ],
       cybersec: [
         { evaluator: "Irregular (fka Pattern)", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=32" },
         { evaluator: "UK AISI", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
-        { evaluator: "US CAISSI", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
       ],
       nuclear: [],
       redteam: [
@@ -310,7 +310,7 @@ export const openai = {
       modelWelfare: [],
       method: [
         { evaluator: "UK AISI", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
-        { evaluator: "US CAISSI", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
       ],
       misc: [],
     },
@@ -343,7 +343,7 @@ export const openai = {
         { evaluator: "FAR.AI", recurring: false, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=39" },
         { evaluator: "SecureBio", recurring: false, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=20" },
         { evaluator: "UK AISI", recurring: true, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=40" },
-        { evaluator: "US CAISSI", recurring: true, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=40" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=40" },
         { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=22" },
         { evaluator: "Uplift trial participants", recurring: true, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=39" },
       ],
@@ -365,12 +365,12 @@ export const openai = {
       ],
       biorisk: [
         { evaluator: "UK AISI", recurring: true, source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=9" },
-        { evaluator: "US CAISSI", recurring: true, source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=9" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=9" },
       ],
       cybersec: [
         { evaluator: "Irregular (fka Pattern)", recurring: true, source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=10" },
         { evaluator: "UK AISI", recurring: true, source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=9" },
-        { evaluator: "US CAISSI", recurring: true, source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=9" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=9" },
       ],
       nuclear: [],
       redteam: [
@@ -406,7 +406,7 @@ export const openai = {
     "Deep research": {
       systemCard: "https://cdn.openai.com/deep-research-system-card.pdf",
       released: "2025-02-25",
-      frontier: true,
+      frontier: false,
       autonomous: [],
       biorisk: [
         { evaluator: "Signature Science", recurring: true, source: "https://cdn.openai.com/deep-research-system-card.pdf#page=21" },
@@ -469,12 +469,12 @@ export const openai = {
       biorisk: [
         { evaluator: "Signature Science", recurring: false, source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=26" },
         { evaluator: "UK AISI", recurring: false, source: "https://www.aisi.gov.uk/blog/pre-deployment-evaluation-of-openais-o1-model" },
-        { evaluator: "US CAISSI", recurring: false, source: "https://www.nist.gov/news-events/news/2024/12/pre-deployment-evaluation-openais-o1-model" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://www.nist.gov/news-events/news/2024/12/pre-deployment-evaluation-openais-o1-model" },
         { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=21" },
       ],
       cybersec: [
         { evaluator: "UK AISI", recurring: false, source: "https://www.aisi.gov.uk/blog/pre-deployment-evaluation-of-openais-o1-model" },
-        { evaluator: "US CAISSI", recurring: false, source: "https://www.nist.gov/news-events/news/2024/12/pre-deployment-evaluation-openais-o1-model" },
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://www.nist.gov/news-events/news/2024/12/pre-deployment-evaluation-openais-o1-model" },
       ],
       nuclear: [
         { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=27" },
@@ -493,7 +493,7 @@ export const openai = {
       method: [],
       misc: [
         { evaluator: "UK AISI", recurring: false, source: "https://www.aisi.gov.uk/blog/pre-deployment-evaluation-of-openais-o1-model" },
-        { evaluator: "US CAISSI", recurring: false, source: "https://www.nist.gov/news-events/news/2024/12/pre-deployment-evaluation-openais-o1-model" },      
+        { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://www.nist.gov/news-events/news/2024/12/pre-deployment-evaluation-openais-o1-model" },      
       ],
     },
     "GPT-4o": {

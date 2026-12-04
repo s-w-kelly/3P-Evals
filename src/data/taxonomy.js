@@ -105,6 +105,6 @@ export const evaluators = {
  */
 export const evaluatorOrder = {
   private: ["10a Labs", "ALICE", "Andon Labs", "Apollo Research", "Deloitte", "Dyno Therapeutics", "Eleos", "Epoch AI", "Faculty", "FAR.AI", "Frontier Design", "Gray Swan", "Haize Labs", "Handshake", "Irregular (fka Pattern)", "Meridian Labs", "METR", "Microsoft", "Redwood Research", "Scale", "SecureBio", "Sequitur Research", "Signature Science", "Trajectory Labs", "Vals AI", "Virtue AI"],
-  public: ["NNSA", "UK AISI", "US CAISSI"],
+  public: ["NNSA", "UK AISI", "US CAISSI (fka CAISI/AISI)"],
   other: ["Domain experts", "Individual red teamers", "Uplift trial participants", "Unidentified third party"],
 };
