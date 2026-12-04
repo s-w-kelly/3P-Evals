@@ -16,10 +16,10 @@
   --text-tertiary: #5a676a;
   --text-muted: #879295;
 
-  /* Single accent: deep blue-teal */
-  --accent-primary: #17607d;
-  --accent-secondary: #1f7a9e;
-  --accent-light: #e8f1f4;
+  /* Single accent: plum, same family as --viz-seq on the Data tab */
+  --accent-primary: #8a3370;
+  --accent-secondary: #9c3a7e;
+  --accent-light: #f6eaf2;
 
   /* Marker-pen highlight for the selected evaluator */
   --highlight: #fbefbd;
@@ -83,9 +83,9 @@
   --text-tertiary: #8c989b;
   --text-muted: #636e71;
 
-  --accent-primary: #7fc1d9;
-  --accent-secondary: #a2d3e5;
-  --accent-light: rgba(127, 193, 217, 0.12);
+  --accent-primary: #d47ab8;
+  --accent-secondary: #e2a0cc;
+  --accent-light: rgba(212, 122, 184, 0.12);
 
   --highlight: rgba(240, 200, 80, 0.22);
 
