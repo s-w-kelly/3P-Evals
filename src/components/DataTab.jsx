@@ -16,6 +16,8 @@ import {
   ecosystemGrowth,
   evaluatorsPerModel,
   yearlyBreakdown,
+  comparedTypes,
+  typeComparison,
 } from '../stats';
 import './DataTab.css';
 
@@ -202,6 +204,41 @@ function StackedBars({ rows, labs, onTip, labelWidth = 170 }) {
   );
 }
 
+/**
+ * Grouped horizontal bars: one group per row, one thin bar per series.
+ * rows: [{ key, label, values: { [seriesKey]: number }, tipLines }]
+ */
+function PairedBars({ rows, series, format, max, onTip, labelWidth = 120 }) {
+  const top = max ?? Math.max(...rows.flatMap(r => series.map(s => r.values[s.key])), 0);
+  return (
+    <div className="dt-bars" style={{ '--label-w': `${labelWidth}px` }}>
+      {rows.map(row => (
+        <div
+          key={row.key}
+          className={`dt-bar-row dt-pair-row${row.emphasis ? ' dt-pair-total' : ''}`}
+          onMouseMove={(e) => onTip(e, row.label, row.tipLines)}
+          onMouseLeave={() => onTip(null)}
+        >
+          <span className="dt-bar-label" title={row.label}>{row.label}</span>
+          <span className="dt-pair-tracks">
+            {series.map(ser => {
+              const v = row.values[ser.key];
+              return (
+                <span key={ser.key} className="dt-bar-track">
+                  <span className="dt-bar-fill" style={{ width: top ? `calc((100% - 48px) * ${v / top})` : 0 }}>
+                    {v > 0 && <span className="dt-bar-seg" style={{ flex: 1, background: ser.color }} />}
+                  </span>
+                  <span className="dt-bar-value">{format(v)}</span>
+                </span>
+              );
+            })}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ---------- Heatmap ----------
 
 function DomainHeatmap({ matrix, metric, onTip }) {
@@ -300,6 +337,53 @@ function EvaluatorMatrix({ rows, labs, onTip }) {
               );
             })}
             <div className="dt-mx-num">{row.labsServed}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------- Evaluator x domain matrix ----------
+
+function EvaluatorDomainMatrix({ rows, onTip }) {
+  const maxCell = Math.max(1, ...rows.flatMap(r => Object.values(r.domains)));
+  const size = (n) => (n === 0 ? 0 : 8 + Math.round(Math.sqrt(n / maxCell) * 16));
+  return (
+    <div className="dt-scroll">
+      <div
+        className="dt-matrix"
+        style={{ gridTemplateColumns: `190px repeat(${testCategories.length}, minmax(64px, 1fr)) 72px`, minWidth: 820 }}
+      >
+        <div className="dt-mx-head" />
+        {testCategories.map(cat => (
+          <div key={cat.id} className="dt-mx-head" title={cat.description}>{cat.name}</div>
+        ))}
+        <div className="dt-mx-head">Domains</div>
+        {rows.map(row => (
+          <div key={row.name} className="dt-mx-row">
+            <div className="dt-mx-name">
+              <Swatch color={typeColor(row.type)} square />
+              {row.name}
+            </div>
+            {testCategories.map(cat => {
+              const n = row.domains[cat.id] || 0;
+              return (
+                <div
+                  key={cat.id}
+                  className="dt-mx-cell"
+                  onMouseMove={(e) => n > 0 && onTip(e, `${row.name} · ${cat.name}`, [
+                    { color: typeColor(row.type), label: 'Models evaluated in this domain', value: n },
+                  ])}
+                  onMouseLeave={() => onTip(null)}
+                >
+                  {n > 0 && (
+                    <span className="dt-mx-dot" style={{ width: size(n), height: size(n), background: typeColor(row.type) }} />
+                  )}
+                </div>
+              );
+            })}
+            <div className="dt-mx-num">{row.domainCount}</div>
           </div>
         ))}
       </div>
@@ -526,7 +610,10 @@ export default function DataTab() {
   const [types, setTypes] = useState(evaluatorTypes);
   const [scope, setScope] = useState('all');
   const [heatMetric, setHeatMetric] = useState('share');
+  const [typeMetric, setTypeMetric] = useState('share');
+  const [domainMetric, setDomainMetric] = useState('share');
   const [includeOther, setIncludeOther] = useState(false);
+  const [domainIncludeOther, setDomainIncludeOther] = useState(false);
   const [tip, setTip] = useState(null);
 
   const onTip = useCallback((e, title, lines) => {
@@ -557,14 +644,67 @@ export default function DataTab() {
   const growth = useMemo(() => ecosystemGrowth(data), [data]);
   const perModel = useMemo(() => evaluatorsPerModel(data), [data]);
   const years = useMemo(() => yearlyBreakdown(data), [data]);
+  // Government vs private ignores the evaluator-type filter: the comparison needs both.
+  const govPriv = useMemo(
+    () => typeComparison(filterData({ labs, types: comparedTypes, scope }), labs),
+    [labs, scope]
+  );
 
   const leaderboardRows = evaluatorRows.filter(r => includeOther || r.type !== 'other');
   const matrixRows = [...leaderboardRows].sort((a, b) =>
     b.labsServed - a.labsServed || b.total - a.total || a.name.localeCompare(b.name)
   );
 
+  const domainEvaluatorRows = evaluatorRows
+    .filter(r => domainIncludeOther || r.type !== 'other')
+    .map(r => ({ ...r, domainCount: Object.keys(r.domains).length }))
+    .sort((a, b) => b.domainCount - a.domainCount || b.total - a.total || a.name.localeCompare(b.name));
+
   const labLegend = labs.map(id => ({ key: id, label: labNames[id], color: labColor(id) }));
   const typeSeries = types.map(t => ({ key: t, label: evaluatorTypeLabels[t], color: typeColor(t) }));
+
+  const govPrivSeries = comparedTypes.map(t => ({ key: t, label: evaluatorTypeLabels[t], color: typeColor(t) }));
+  const govPrivLegend = govPrivSeries.map(s => ({
+    ...s,
+    label: `${s.label} (${govPriv[s.key].evaluators} evaluator${govPriv[s.key].evaluators === 1 ? '' : 's'})`,
+  }));
+  const govPrivLabRows = [
+    ...(labs.length > 1 ? [{
+      key: 'all',
+      label: 'All labs',
+      emphasis: true,
+      stats: Object.fromEntries(comparedTypes.map(t => [t, { ...govPriv[t], models: summary.models }])),
+    }] : []),
+    ...labs.map((labId, i) => ({
+      key: labId,
+      label: labNames[labId],
+      stats: Object.fromEntries(comparedTypes.map(t => [t, govPriv[t].byLab[i]])),
+    })),
+  ].map(row => ({
+    ...row,
+    values: Object.fromEntries(comparedTypes.map(t => [
+      t, typeMetric === 'share' ? row.stats[t].share : row.stats[t].evaluated,
+    ])),
+    tipLines: govPrivSeries.map(s => ({
+      color: s.color,
+      label: s.label,
+      value: `${row.stats[s.key].evaluated} of ${row.stats[s.key].models} models (${pct(row.stats[s.key].share)})`,
+    })),
+  }));
+  const govPrivDomainRows = testCategories.map((cat, i) => ({
+    key: cat.id,
+    label: cat.name,
+    values: Object.fromEntries(comparedTypes.map(t => [
+      t, domainMetric === 'share' ? govPriv[t].domains[i].share : govPriv[t].domains[i].mix,
+    ])),
+    tipLines: govPrivSeries.flatMap(s => {
+      const d = govPriv[s.key].domains[i];
+      return [
+        { color: s.color, label: `${s.label}: models`, value: `${d.modelsCovered} (${pct(d.share)})` },
+        { label: `${s.label}: entries`, value: `${d.entries} (${pct(d.mix)} of ${s.label.toLowerCase()} entries)` },
+      ];
+    }),
+  }));
 
   const labBarRows = (valueFn, tipFn) => byLab.map(l => ({
     key: l.labId,
@@ -608,23 +748,29 @@ export default function DataTab() {
           <div className="dt-seg">
             <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All models</button>
             <button aria-pressed={scope === 'frontier'} onClick={() => setScope('frontier')}>Frontier only</button>
+            <button aria-pressed={scope === 'nonfrontier'} onClick={() => setScope('nonfrontier')}>Non-frontier only</button>
           </div>
         </div>
       </div>
 
-      {scope === 'frontier' && frontierInfo.classified < frontierInfo.total && (
-        <div className="dt-notice">
-          {frontierInfo.classified} of {frontierInfo.total} selected models are marked frontier or not.
-          Set <code>frontier: true</code> or <code>frontier: false</code> on each model in <code>src/data/labs/</code>.
-          Until then, only the {frontierInfo.frontier} model{frontierInfo.frontier === 1 ? '' : 's'} marked{' '}
-          <code>true</code> {frontierInfo.frontier === 1 ? 'is' : 'are'} shown.
-        </div>
-      )}
+      {scope !== 'all' && frontierInfo.classified < frontierInfo.total && (() => {
+        const shown = scope === 'frontier' ? frontierInfo.frontier : frontierInfo.nonFrontier;
+        return (
+          <div className="dt-notice">
+            {frontierInfo.classified} of {frontierInfo.total} selected models are marked frontier or not.
+            Set <code>frontier: true</code> or <code>frontier: false</code> on each model in <code>src/data/labs/</code>.
+            Until then, only the {shown} model{shown === 1 ? '' : 's'} marked{' '}
+            <code>{scope === 'frontier' ? 'true' : 'false'}</code> {shown === 1 ? 'is' : 'are'} shown.
+          </div>
+        );
+      })()}
 
       {/* Summary tiles */}
       <div className="dt-tiles">
         <div className="dt-tile">
-          <div className="dt-tile-label">{scope === 'frontier' ? 'Frontier models tracked' : 'Models tracked'}</div>
+          <div className="dt-tile-label">
+            {scope === 'frontier' ? 'Frontier models tracked' : scope === 'nonfrontier' ? 'Non-frontier models tracked' : 'Models tracked'}
+          </div>
           <div className="dt-tile-value">{summary.models}</div>
           <div className="dt-tile-note">across {labs.length} lab{labs.length === 1 ? '' : 's'}</div>
         </div>
@@ -637,6 +783,11 @@ export default function DataTab() {
           <div className="dt-tile-label">Engagements</div>
           <div className="dt-tile-value">{summary.engagements}</div>
           <div className="dt-tile-note">evaluator × model pairs</div>
+        </div>
+        <div className="dt-tile">
+          <div className="dt-tile-label">Evaluators per model (avg)</div>
+          <div className="dt-tile-value">{fmt1(summary.avgPerModel)}</div>
+          <div className="dt-tile-note">across all selected labs</div>
         </div>
         <div className="dt-tile">
           <div className="dt-tile-label">Third-party evaluators</div>
@@ -816,7 +967,144 @@ export default function DataTab() {
         </div>
       </section>
 
-      {/* 4. Trends */}
+      {/* 4. Evaluator x domain */}
+      <section className="dt-section">
+        <h3 className="dt-section-title">Which evaluators work in which domains?</h3>
+        <p className="dt-section-sub">
+          The domains each evaluator has tested, sorted by how many domains they cover.
+        </p>
+        <ChartCard
+          title="Evaluator × eval domain"
+          subtitle="Dot size = number of models the evaluator tested in that domain"
+          controls={(
+            <label className="dt-check">
+              <input type="checkbox" checked={domainIncludeOther} onChange={(e) => setDomainIncludeOther(e.target.checked)} />
+              Include individuals and unnamed
+            </label>
+          )}
+          table={{
+            columns: [
+              { key: 'domain', label: 'Domain' },
+              { key: 'count', label: 'Evaluators', num: true },
+              { key: 'names', label: 'Evaluators (models evaluated)' },
+            ],
+            rows: testCategories.map(cat => {
+              const active = domainEvaluatorRows
+                .filter(r => r.domains[cat.id])
+                .sort((a, b) => b.domains[cat.id] - a.domains[cat.id] || a.name.localeCompare(b.name));
+              return {
+                domain: cat.name,
+                count: active.length,
+                names: active.length ? active.map(r => `${r.name} (${r.domains[cat.id]})`).join(', ') : '–',
+              };
+            }),
+          }}
+        >
+          <Legend items={types.filter(t => domainIncludeOther || t !== 'other').map(t => ({
+            key: t, label: evaluatorTypeLabels[t], color: typeColor(t),
+          }))} square />
+          {domainEvaluatorRows.length
+            ? <EvaluatorDomainMatrix rows={domainEvaluatorRows} onTip={onTip} />
+            : <div className="dt-empty">No evaluators match the current filters.</div>}
+        </ChartCard>
+      </section>
+
+      {/* 5. Government vs private */}
+      <section className="dt-section">
+        <h3 className="dt-section-title">Government vs private evaluators</h3>
+        <p className="dt-section-sub">
+          How many models each kind of evaluator has worked on, and in which domains.
+          This section always compares both types, whatever the evaluator-type filter is set to.
+        </p>
+        <div className="dt-grid-2">
+          <ChartCard
+            title="Models evaluated, by evaluator type"
+            subtitle={typeMetric === 'share'
+              ? 'Share of models with at least one evaluator of each type'
+              : 'Number of models with at least one evaluator of each type'}
+            controls={(
+              <div className="dt-seg" role="group" aria-label="Metric">
+                <button aria-pressed={typeMetric === 'share'} onClick={() => setTypeMetric('share')}>% of models</button>
+                <button aria-pressed={typeMetric === 'count'} onClick={() => setTypeMetric('count')}>Models</button>
+              </div>
+            )}
+            table={{
+              columns: [
+                { key: 'lab', label: 'Lab' },
+                { key: 'models', label: 'Models', num: true },
+                ...govPrivSeries.flatMap(s => [
+                  { key: `${s.key}N`, label: `${s.label}: models`, num: true },
+                  { key: `${s.key}P`, label: `${s.label}: %`, num: true },
+                  { key: `${s.key}E`, label: `${s.label}: engagements`, num: true },
+                ]),
+              ],
+              rows: govPrivLabRows.map(row => ({
+                lab: row.label,
+                models: row.stats[comparedTypes[0]].models,
+                ...Object.fromEntries(comparedTypes.flatMap(t => [
+                  [`${t}N`, row.stats[t].evaluated],
+                  [`${t}P`, pct(row.stats[t].share)],
+                  [`${t}E`, row.stats[t].engagements],
+                ])),
+              })),
+            }}
+          >
+            <Legend items={govPrivLegend} square />
+            <PairedBars
+              rows={govPrivLabRows}
+              series={govPrivSeries}
+              format={typeMetric === 'share' ? pct : v => v}
+              max={typeMetric === 'share' ? 1 : undefined}
+              onTip={onTip}
+            />
+          </ChartCard>
+
+          <ChartCard
+            title="Domains by evaluator type"
+            subtitle={domainMetric === 'share'
+              ? 'Share of all selected models with an eval of each type in the domain'
+              : "Each domain's share of that type's evaluator entries (each type sums to 100%)"}
+            controls={(
+              <div className="dt-seg" role="group" aria-label="Metric">
+                <button aria-pressed={domainMetric === 'share'} onClick={() => setDomainMetric('share')}>% of models</button>
+                <button aria-pressed={domainMetric === 'mix'} onClick={() => setDomainMetric('mix')}>Domain mix</button>
+              </div>
+            )}
+            table={{
+              columns: [
+                { key: 'domain', label: 'Domain' },
+                ...govPrivSeries.flatMap(s => [
+                  { key: `${s.key}M`, label: `${s.label}: models`, num: true },
+                  { key: `${s.key}E`, label: `${s.label}: entries`, num: true },
+                  { key: `${s.key}X`, label: `${s.label}: % of entries`, num: true },
+                ]),
+              ],
+              rows: testCategories.map((cat, i) => ({
+                domain: cat.name,
+                ...Object.fromEntries(comparedTypes.flatMap(t => {
+                  const d = govPriv[t].domains[i];
+                  return [
+                    [`${t}M`, `${d.modelsCovered} (${pct(d.share)})`],
+                    [`${t}E`, d.entries],
+                    [`${t}X`, pct(d.mix)],
+                  ];
+                })),
+              })),
+            }}
+          >
+            <Legend items={govPrivSeries} square />
+            <PairedBars
+              rows={govPrivDomainRows}
+              series={govPrivSeries}
+              format={pct}
+              onTip={onTip}
+              labelWidth={150}
+            />
+          </ChartCard>
+        </div>
+      </section>
+
+      {/* 6. Trends */}
       <section className="dt-section">
         <h3 className="dt-section-title">Trends over time</h3>
         <p className="dt-section-sub">
@@ -883,9 +1171,11 @@ export default function DataTab() {
               title="Evaluators per model over time"
               subtitle={scope === 'frontier'
                 ? 'Each dot is one frontier model release'
-                : frontierInfo.classified > 0
-                  ? 'Each dot is one model release. Frontier models (classified primarily using the Epoch Capabilities Index frontier trend) are represented with filled-in dots and joined by a line.'
-                  : 'Each dot is one model release'}
+                : scope === 'nonfrontier'
+                  ? 'Each dot is one non-frontier model release'
+                  : frontierInfo.classified > 0
+                    ? 'Each dot is one model release. Frontier models (classified primarily using the Epoch Capabilities Index frontier trend) are represented with filled-in dots and joined by a line.'
+                    : 'Each dot is one model release'}
               table={{
                 columns: [
                   { key: 'date', label: 'Released' },

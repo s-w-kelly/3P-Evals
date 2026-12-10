@@ -64,7 +64,7 @@ export const google = {
       released: "2026-10-13",
       frontier: true,
       autonomous: [
-       { evaluator: "Apollo", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=72" },
+       { evaluator: "Apollo Research", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=72" },
       ],
       biorisk: [
         { evaluator: "Faculty", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=31" },
@@ -75,7 +75,7 @@ export const google = {
       cybersec: [
         { evaluator: "Faculty", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=39" },
         { evaluator: "Gray Swan", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=62" },
-        { evaluator: "Trajectory", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=62" },
+        { evaluator: "Trajectory Labs", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=62" },
         { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
       ],
       nuclear: [
@@ -83,7 +83,7 @@ export const google = {
       ],
       redteam: [],
       scheming: [
-        { evaluator: "Apollo", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=73" },
+        { evaluator: "Apollo Research", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=73" },
         { evaluator: "pattrn.ai", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=53" },
       ],
       modelWelfare: [],

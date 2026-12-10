@@ -85,14 +85,19 @@ if (import.meta.env?.DEV && unregisteredEvaluators.length) {
 
 /**
  * Applies lab, evaluator-type, and model-scope filters.
- * scope: 'all' | 'frontier' (only models marked frontier: true).
+ * scope: 'all' | 'frontier' (only models marked frontier: true)
+ *        | 'nonfrontier' (only models marked frontier: false).
  * Returns { models, records, pairs } where pairs are unique (model, evaluator)
  * engagements with the domains each covered.
  */
 export function filterData({ labs, types, scope = 'all' }) {
   const labSet = new Set(labs);
   const typeSet = new Set(types);
-  const inScope = (m) => scope !== 'frontier' || m.frontier === true;
+  const inScope = (m) => (
+    scope === 'frontier' ? m.frontier === true
+      : scope === 'nonfrontier' ? m.frontier === false
+        : true
+  );
   const models = allModels.filter(m => labSet.has(m.labId) && inScope(m));
   const records = allRecords.filter(r => labSet.has(r.labId) && typeSet.has(r.type) && inScope(r));
 
@@ -141,6 +146,7 @@ export function summaryStats({ models, pairs }) {
     namedOrgs: namedOrgs.size,
     coverage: models.length ? modelsWithAny.size / models.length : 0,
     modelsWithAny: modelsWithAny.size,
+    avgPerModel: models.length ? pairs.length / models.length : 0,
     governmentShare: pairs.length ? governmentPairs / pairs.length : 0,
   };
 }
@@ -237,13 +243,64 @@ export function evaluatorStats({ pairs, records }, labs) {
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 }
 
+// ---------- Government vs private ----------
+
+export const comparedTypes = ['public', 'private'];
+
+/**
+ * Compares government and private evaluators. Per lab (and across all
+ * selected labs): models evaluated by at least one evaluator of each type.
+ * Per domain: models covered, entries, and the domain's share of that type's
+ * entries.
+ */
+export function typeComparison({ models, pairs, records }, labs) {
+  const byType = (type) => {
+    const typePairs = pairs.filter(p => p.type === type);
+    const typeRecords = records.filter(r => r.type === type);
+    const modelsHit = new Set(typePairs.map(p => modelKey(p.labId, p.model)));
+    const byLab = labs.map(labId => {
+      const labModels = models.filter(m => m.labId === labId).length;
+      const hit = models.filter(m => m.labId === labId && modelsHit.has(modelKey(labId, m.model))).length;
+      return {
+        labId,
+        models: labModels,
+        evaluated: hit,
+        share: labModels ? hit / labModels : 0,
+        engagements: typePairs.filter(p => p.labId === labId).length,
+      };
+    });
+    const domains = testCategories.map(cat => {
+      const catRecords = typeRecords.filter(r => r.category === cat.id);
+      const covered = new Set(catRecords.map(r => modelKey(r.labId, r.model))).size;
+      return {
+        category: cat.id,
+        modelsCovered: covered,
+        share: models.length ? covered / models.length : 0,
+        entries: catRecords.length,
+        mix: typeRecords.length ? catRecords.length / typeRecords.length : 0,
+      };
+    });
+    return {
+      type,
+      evaluators: new Set(typePairs.map(p => p.evaluator)).size,
+      engagements: typePairs.length,
+      entries: typeRecords.length,
+      evaluated: modelsHit.size,
+      share: models.length ? modelsHit.size / models.length : 0,
+      byLab,
+      domains,
+    };
+  };
+  return Object.fromEntries(comparedTypes.map(t => [t, byType(t)]));
+}
+
 // ---------- Trends (require release dates) ----------
 
 // How many of the given models have been marked frontier true/false.
 export function frontierCoverage(models) {
   const classified = models.filter(m => m.frontier !== null).length;
   const frontier = models.filter(m => m.frontier === true).length;
-  return { classified, frontier, total: models.length };
+  return { classified, frontier, nonFrontier: classified - frontier, total: models.length };
 }
 
 export function datedCoverage(models) {

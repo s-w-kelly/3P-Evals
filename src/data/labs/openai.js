@@ -42,7 +42,7 @@ export const openai = {
     "GPT-6.1 Terra": {
       systemCard: "https://deploymentsafety.openai.com/gpt-6-1-terra/gpt-6-1-terra.pdf",
       released: "2026-10-26",
-      frontier: null,
+      frontier: false,
       autonomous: [],
       biorisk: [],
       cybersec: [],
@@ -56,7 +56,7 @@ export const openai = {
     "GPT-6.1 Sol": {
       systemCard: "https://deploymentsafety.openai.com/gpt-6-1-sol/gpt-6-1-sol.pdf",
       released: "2026-09-29",
-      frontier: null,
+      frontier: false,
       autonomous: [],
       biorisk: [],
       cybersec: [],
