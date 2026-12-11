@@ -11,6 +11,7 @@ import {
   modelStats,
   domainMatrix,
   evaluatorStats,
+  evaluatorYears,
   datedCoverage,
   frontierCoverage,
   allModels,
@@ -397,6 +398,65 @@ function EvaluatorDomainMatrix({ rows, onTip }) {
   );
 }
 
+// ---------- Evaluator x year matrix ----------
+
+function EvaluatorYearMatrix({ years, rows, countLabel, onTip }) {
+  const maxCell = Math.max(1, ...rows.flatMap(r => Object.values(r.byYear).map(c => c.count)));
+  return (
+    <>
+      <div className="dt-scroll">
+        <div
+          className="dt-heatmap dt-yr-grid"
+          style={{ gridTemplateColumns: `190px repeat(${years.length}, minmax(56px, 1fr)) 80px` }}
+        >
+          <div />
+          {years.map(y => <div key={y} className="dt-hm-head">{y}</div>)}
+          <div className="dt-hm-head">Years active</div>
+          {rows.map(row => (
+            <React.Fragment key={row.name}>
+              <div className="dt-mx-name">
+                <Swatch color={typeColor(row.type)} square />
+                {row.name}
+              </div>
+              {years.map(y => {
+                const cell = row.byYear[y];
+                // Square-root scale so one very large cell doesn't wash out the rest.
+                const mix = cell ? 12 + Math.round(Math.sqrt(cell.count / maxCell) * 88) : 0;
+                return (
+                  <div
+                    key={y}
+                    className="dt-hm-cell dt-yr-cell"
+                    style={{
+                      background: cell
+                        ? `color-mix(in oklab, var(--viz-seq) ${mix}%, var(--viz-surface))`
+                        : 'var(--bg-tertiary)',
+                      color: mix > 55 ? '#ffffff' : 'var(--text-secondary)',
+                    }}
+                    onMouseMove={(e) => cell && onTip(e, `${row.name} · ${y}`, [
+                      { color: typeColor(row.type), label: countLabel, value: cell.count },
+                      { label: `Models: ${cell.models.join(', ')}` },
+                    ])}
+                    onMouseLeave={() => onTip(null)}
+                  >
+                    {cell ? cell.count : ''}
+                  </div>
+                );
+              })}
+              <div className="dt-mx-num">{row.yearsActive}</div>
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+      <div className="dt-hm-scale">
+        <span>1</span>
+        <span className="dt-hm-scale-bar" />
+        <span>{maxCell}</span>
+        <span style={{ marginLeft: 12 }}>Blank = no {countLabel.toLowerCase()} that year</span>
+      </div>
+    </>
+  );
+}
+
 // ---------- Time-series charts (need release dates) ----------
 
 const yearTicks = (min, max) => {
@@ -431,7 +491,11 @@ function TimeAxes({ x, y, width, height, pad, xTicks, yTicks }) {
         </g>
       ))}
       {xTicks.map(tick => (
-        <text key={tick.t} x={x(tick.t)} y={height - pad.b + 16} textAnchor="middle">{tick.label}</text>
+        <g key={tick.t}>
+          {/* Dashed line at Jan 1 marks the boundary between years */}
+          <line className="dt-yearline" x1={x(tick.t)} x2={x(tick.t)} y1={pad.t} y2={height - pad.b} />
+          <text x={x(tick.t)} y={height - pad.b + 16} textAnchor="middle">{tick.label}</text>
+        </g>
       ))}
     </>
   );
@@ -441,7 +505,8 @@ function TimeAxes({ x, y, width, height, pad, xTicks, yTicks }) {
 function GrowthChart({ points, onTip }) {
   const [ref, width] = useElementWidth();
   const height = 240;
-  const pad = { l: 36, r: 16, t: 12, b: 28 };
+  // Top padding leaves room for the end-of-line count label when it reaches the top gridline.
+  const pad = { l: 36, r: 16, t: 28, b: 28 };
   if (points.length === 0) return <div ref={ref} className="dt-empty">No dated engagements yet.</div>;
 
   const t0 = points[0].date.getTime();
@@ -695,6 +760,7 @@ export default function DataTab() {
   const [domainMetric, setDomainMetric] = useState('share');
   const [includeOther, setIncludeOther] = useState(false);
   const [domainIncludeOther, setDomainIncludeOther] = useState(false);
+  const [yearsIncludeOther, setYearsIncludeOther] = useState(false);
   const [showAllModels, setShowAllModels] = useState(false);
   const [avgSplit, setAvgSplit] = useState('combined');
   const [tip, setTip] = useState(null);
@@ -741,6 +807,7 @@ export default function DataTab() {
   const byModel = useMemo(() => modelStats(data), [data]);
   const matrix = useMemo(() => domainMatrix(data, labs), [data, labs]);
   const evaluatorRows = useMemo(() => evaluatorStats(data, labs), [data, labs]);
+  const byYear = useMemo(() => evaluatorYears(data), [data]);
   const dates = useMemo(() => datedCoverage(data.models), [data]);
   const growth = useMemo(() => ecosystemGrowth(data), [data]);
   const perModel = useMemo(() => evaluatorsPerModel(data), [data]);
@@ -761,6 +828,10 @@ export default function DataTab() {
     .filter(r => domainIncludeOther || r.type !== 'other')
     .map(r => ({ ...r, domainCount: Object.keys(r.domains).length }))
     .sort((a, b) => b.domainCount - a.domainCount || b.total - a.total || a.name.localeCompare(b.name));
+
+  const yearRows = byYear.rows.filter(r => yearsIncludeOther || r.type !== 'other');
+  const yearsActiveCount = (test) => yearRows.filter(r => test(r.yearsActive)).length;
+  const dotLabel = u.dot[0].toUpperCase() + u.dot.slice(1);
 
   const labLegend = labs.map(id => ({ key: id, label: labNames[id], color: labColor(id) }));
   const typeSeries = types.map(t => ({ key: t, label: evaluatorTypeLabels[t], color: typeColor(t) }));
@@ -1186,10 +1257,61 @@ export default function DataTab() {
                   key: t, label: evaluatorTypeLabels[t], color: typeColor(t),
                 }))} square />
                 {matrixRows.length
-                  ? <EvaluatorMatrix rows={matrixRows} labs={labs} countLabel={u.dot[0].toUpperCase() + u.dot.slice(1)} onTip={onTip} />
+                  ? <EvaluatorMatrix rows={matrixRows} labs={labs} countLabel={dotLabel} onTip={onTip} />
                   : <div className="dt-empty">No evaluators match the current filters.</div>}
               </ChartCard>
             </div>
+          </section>
+
+          <section className="dt-section">
+            <h3 className="dt-section-title">Who keeps coming back?</h3>
+            <p className="dt-section-sub">
+              The years each evaluator has worked in, by model release date, separating ongoing relationships from one-offs.
+              {yearRows.length > 0 && (
+                <>
+                  {' '}Of {yearRows.length} evaluators, {yearsActiveCount(n => n === 1)} appear in only one year,{' '}
+                  {yearsActiveCount(n => n === 2)} in two, and {yearsActiveCount(n => n >= 3)} in three or more.
+                </>
+              )}
+            </p>
+            <ChartCard
+              title="Evaluators by year"
+              subtitle={`Sorted by number of years active. Cell = ${u.dot} that year.`}
+              controls={(
+                <label className="dt-check">
+                  <input type="checkbox" checked={yearsIncludeOther} onChange={(e) => setYearsIncludeOther(e.target.checked)} />
+                  Include individuals and unnamed
+                </label>
+              )}
+              table={{
+                columns: [
+                  { key: 'name', label: 'Evaluator' },
+                  { key: 'type', label: 'Type' },
+                  ...byYear.years.map(y => ({ key: String(y), label: String(y), num: true })),
+                  { key: 'yearsActive', label: 'Years active', num: true },
+                  { key: 'total', label: `Total ${u.noun}`, num: true },
+                ],
+                rows: yearRows.map(r => ({
+                  name: r.name,
+                  type: evaluatorTypeLabels[r.type],
+                  ...Object.fromEntries(byYear.years.map(y => [String(y), r.byYear[y]?.count || 0])),
+                  yearsActive: r.yearsActive,
+                  total: r.total,
+                })),
+              }}
+            >
+              <Legend items={types.filter(t => yearsIncludeOther || t !== 'other').map(t => ({
+                key: t, label: evaluatorTypeLabels[t], color: typeColor(t),
+              }))} square />
+              {yearRows.length
+                ? <EvaluatorYearMatrix years={byYear.years} rows={yearRows} countLabel={dotLabel} onTip={onTip} />
+                : <div className="dt-empty">No evaluators match the current filters.</div>}
+              {dates.dated < dates.total && (
+                <p className="dt-footnote">
+                  {dates.total - dates.dated} of {dates.total} models have no release date and are left out.
+                </p>
+              )}
+            </ChartCard>
           </section>
 
           <section className="dt-section">

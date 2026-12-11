@@ -258,6 +258,49 @@ export function evaluatorStats({ units, records }, labs) {
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 }
 
+/**
+ * Which release years each evaluator has worked in, to separate recurring
+ * evaluators from one-offs. Only models with a release date count.
+ * Returns { years, rows }: years is every year from the first to the last
+ * with data; each row has units and model names per year and the number of
+ * distinct years active. Rows sorted by years active, then most recent
+ * year, then total.
+ */
+export function evaluatorYears({ units }) {
+  const byName = {};
+  units.filter(u => u.released).forEach(u => {
+    const year = u.released.getUTCFullYear();
+    if (!byName[u.evaluator]) {
+      byName[u.evaluator] = { name: u.evaluator, type: u.type, total: 0, byYear: {} };
+    }
+    const row = byName[u.evaluator];
+    if (!row.byYear[year]) row.byYear[year] = { count: 0, models: new Set() };
+    row.byYear[year].count += 1;
+    row.byYear[year].models.add(u.model);
+    row.total += 1;
+  });
+  const rows = Object.values(byName).map(row => {
+    const active = Object.keys(row.byYear).map(Number).sort((a, b) => a - b);
+    return {
+      ...row,
+      byYear: Object.fromEntries(Object.entries(row.byYear).map(([y, c]) => [
+        y, { count: c.count, models: [...c.models].sort() },
+      ])),
+      yearsActive: active.length,
+      first: active[0],
+      last: active[active.length - 1],
+    };
+  }).sort((a, b) =>
+    b.yearsActive - a.yearsActive || b.last - a.last || b.total - a.total || a.name.localeCompare(b.name)
+  );
+  const all = rows.flatMap(r => [r.first, r.last]);
+  const years = [];
+  if (all.length) {
+    for (let y = Math.min(...all); y <= Math.max(...all); y += 1) years.push(y);
+  }
+  return { years, rows };
+}
+
 // ---------- Models ----------
 
 /**

@@ -536,6 +536,25 @@
     var(--viz-seq));
 }
 
+/* Evaluator x year: one compact row per evaluator */
+.dt-yr-grid {
+  min-width: 0;
+}
+
+.dt-yr-grid .dt-mx-name {
+  min-height: 28px;
+}
+
+.dt-yr-cell {
+  height: 28px;
+}
+
+.dt-footnote {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: var(--space-sm) 0 0;
+}
+
 /* ---------- Matrix ---------- */
 
 .dt-matrix {
@@ -610,6 +629,12 @@
 .dt-svg .dt-baseline {
   stroke: var(--viz-axis);
   stroke-width: 1;
+}
+
+.dt-svg .dt-yearline {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
 }
 
 .dt-svg .dt-dot {
