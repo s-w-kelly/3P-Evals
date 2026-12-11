@@ -357,3 +357,36 @@ export function yearlyBreakdown({ pairs }) {
   });
   return Object.values(years).sort((a, b) => a.year - b.year);
 }
+
+/**
+ * Per release year: average number of third-party evaluators per model,
+ * across all selected labs and for each lab. Models with no disclosed
+ * evaluators count as zero. Takes the output of evaluatorsPerModel.
+ */
+export function yearlyEvaluatorsPerModel(perModel, labs) {
+  const years = {};
+  perModel.forEach(m => {
+    const year = m.released.getUTCFullYear();
+    if (!years[year]) {
+      years[year] = {
+        year, models: 0, evaluators: 0,
+        byLab: Object.fromEntries(labs.map(l => [l, { models: 0, evaluators: 0 }])),
+      };
+    }
+    const y = years[year];
+    y.models += 1;
+    y.evaluators += m.count;
+    if (y.byLab[m.labId]) {
+      y.byLab[m.labId].models += 1;
+      y.byLab[m.labId].evaluators += m.count;
+    }
+  });
+  const avg = (s) => (s.models ? s.evaluators / s.models : null);
+  return Object.values(years)
+    .sort((a, b) => a.year - b.year)
+    .map(y => ({
+      ...y,
+      avg: avg(y),
+      byLab: Object.fromEntries(Object.entries(y.byLab).map(([l, s]) => [l, { ...s, avg: avg(s) }])),
+    }));
+}

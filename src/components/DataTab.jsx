@@ -15,6 +15,7 @@ import {
   allModels,
   ecosystemGrowth,
   evaluatorsPerModel,
+  yearlyEvaluatorsPerModel,
   yearlyBreakdown,
   comparedTypes,
   typeComparison,
@@ -540,17 +541,26 @@ function PerModelPanels({ data, labs, onTip }) {
   );
 }
 
-/** Vertical columns per year. `series` stacks; a single series draws plain columns. */
-function YearColumns({ years, series, valueOf, format, yMaxOverride, onTip, tipLines }) {
+/**
+ * Vertical columns per year. `series` stacks; a single series draws plain columns.
+ * With `grouped`, series sit side by side instead (for values that don't sum, like averages);
+ * a null value leaves its slot empty.
+ */
+function YearColumns({ years, series, valueOf, format, yMaxOverride, grouped, onTip, tipLines }) {
   const [ref, width] = useElementWidth();
   const height = 220;
   const pad = { l: 36, r: 12, t: 20, b: 28 };
   if (years.length === 0) return <div ref={ref} className="dt-empty">No dated engagements yet.</div>;
 
-  const totals = years.map(yr => series.reduce((s, ser) => s + valueOf(yr, ser.key), 0));
-  const yMax = yMaxOverride ?? niceMax(Math.max(...totals));
+  const totals = years.map(yr => series.reduce((s, ser) => s + (valueOf(yr, ser.key) ?? 0), 0));
+  const peaks = grouped
+    ? years.map(yr => Math.max(0, ...series.map(ser => valueOf(yr, ser.key) ?? 0)))
+    : totals;
+  const yMax = yMaxOverride ?? niceMax(Math.max(...peaks));
   const band = (width - pad.l - pad.r) / years.length;
-  const barW = Math.min(24, band * 0.6);
+  const barW = grouped
+    ? Math.min(18, (band * 0.8 - 2 * (series.length - 1)) / series.length)
+    : Math.min(24, band * 0.6);
   const y = (v) => height - pad.b - (v / yMax) * (height - pad.t - pad.b);
   const ticks = yMaxOverride === 1 ? [0, 0.25, 0.5, 0.75, 1] : valueTicks(yMax);
 
@@ -566,6 +576,33 @@ function YearColumns({ years, series, valueOf, format, yMaxOverride, onTip, tipL
           ))}
           {years.map((yr, i) => {
             const cx = pad.l + band * i + band / 2;
+            if (grouped) {
+              const groupW = series.length * barW + 2 * (series.length - 1);
+              return (
+                <g key={yr.year}
+                  onMouseMove={(e) => onTip(e, String(yr.year), tipLines(yr))}
+                  onMouseLeave={() => onTip(null)}
+                >
+                  <rect className="dt-hit" x={cx - band / 2} y={pad.t} width={band} height={height - pad.t - pad.b} />
+                  {series.map((ser, si) => {
+                    const v = valueOf(yr, ser.key);
+                    if (v === null || v === undefined || v <= 0) return null;
+                    const x0 = cx - groupW / 2 + si * (barW + 2);
+                    const yTop = y(v);
+                    const h = Math.max(0, y(0) - yTop);
+                    const r = Math.min(3, h, barW / 2);
+                    const path = `M${x0},${yTop + h}V${yTop + r}Q${x0},${yTop} ${x0 + r},${yTop}H${x0 + barW - r}Q${x0 + barW},${yTop} ${x0 + barW},${yTop + r}V${yTop + h}Z`;
+                    return <path key={ser.key} d={path} fill={ser.color} />;
+                  })}
+                  <text x={cx} y={height - pad.b + 16} textAnchor="middle">{yr.year}</text>
+                  {series.length === 1 && (
+                    <text x={cx} y={y(peaks[i]) - 6} textAnchor="middle" style={{ fill: 'var(--text-secondary)' }}>
+                      {format(peaks[i])}
+                    </text>
+                  )}
+                </g>
+              );
+            }
             let acc = 0;
             const segs = series.map(ser => {
               const v = valueOf(yr, ser.key);
@@ -614,6 +651,7 @@ export default function DataTab() {
   const [domainMetric, setDomainMetric] = useState('share');
   const [includeOther, setIncludeOther] = useState(false);
   const [domainIncludeOther, setDomainIncludeOther] = useState(false);
+  const [avgSplit, setAvgSplit] = useState('combined');
   const [tip, setTip] = useState(null);
 
   const onTip = useCallback((e, title, lines) => {
@@ -644,6 +682,7 @@ export default function DataTab() {
   const growth = useMemo(() => ecosystemGrowth(data), [data]);
   const perModel = useMemo(() => evaluatorsPerModel(data), [data]);
   const years = useMemo(() => yearlyBreakdown(data), [data]);
+  const avgByYear = useMemo(() => yearlyEvaluatorsPerModel(perModel, labs), [perModel, labs]);
   // Government vs private ignores the evaluator-type filter: the comparison needs both.
   const govPriv = useMemo(
     () => typeComparison(filterData({ labs, types: comparedTypes, scope }), labs),
@@ -1197,31 +1236,55 @@ export default function DataTab() {
             </ChartCard>
 
             <ChartCard
-              title="Recurring relationships"
-              subtitle="Percentage of engagements where the evaluator had worked with that lab before"
+              title="Average evaluators per model"
+              subtitle={avgSplit === 'combined'
+                ? 'Mean number of third-party evaluators per model released that year, all selected labs together. Models with no disclosed evaluators count as zero.'
+                : 'Mean number of third-party evaluators per model released that year, by lab. Models with no disclosed evaluators count as zero.'}
+              controls={(
+                <div className="dt-seg" role="group" aria-label="Grouping">
+                  <button aria-pressed={avgSplit === 'combined'} onClick={() => setAvgSplit('combined')}>Combined</button>
+                  <button aria-pressed={avgSplit === 'lab'} onClick={() => setAvgSplit('lab')}>By lab</button>
+                </div>
+              )}
               table={{
                 columns: [
                   { key: 'year', label: 'Year' },
-                  { key: 'recurring', label: 'Recurring', num: true },
-                  { key: 'total', label: 'Engagements', num: true },
-                  { key: 'share', label: 'Share', num: true },
+                  { key: 'all', label: 'All labs', num: true },
+                  ...labs.map(l => ({ key: l, label: labNames[l], num: true })),
                 ],
-                rows: years.map(yr => ({
-                  year: yr.year, recurring: yr.recurring, total: yr.total, share: pct(yr.total ? yr.recurring / yr.total : 0),
+                rows: avgByYear.map(yr => ({
+                  year: yr.year,
+                  all: `${fmt1(yr.avg)} (${yr.models})`,
+                  ...Object.fromEntries(labs.map(l => {
+                    const s = yr.byLab[l];
+                    return [l, s.models ? `${fmt1(s.avg)} (${s.models})` : '–'];
+                  })),
                 })),
               }}
             >
+              {avgSplit === 'lab' && <Legend items={labLegend} square />}
               <YearColumns
-                years={years}
-                series={[{ key: 'share', label: 'Recurring share', color: 'var(--viz-seq)' }]}
-                valueOf={yr => (yr.total ? yr.recurring / yr.total : 0)}
-                format={pct}
-                yMaxOverride={1}
+                years={avgByYear}
+                grouped
+                series={avgSplit === 'combined'
+                  ? [{ key: 'all', label: 'All labs', color: 'var(--viz-seq)' }]
+                  : labLegend}
+                valueOf={(yr, key) => (key === 'all' ? yr.avg : yr.byLab[key].avg)}
+                format={fmt1}
                 onTip={onTip}
-                tipLines={yr => [
-                  { label: 'Recurring', value: yr.recurring },
-                  { label: 'First-time', value: yr.total - yr.recurring },
-                ]}
+                tipLines={yr => (avgSplit === 'combined'
+                  ? [
+                    { label: 'Avg. evaluators per model', value: fmt1(yr.avg) },
+                    { label: 'Models released', value: yr.models },
+                  ]
+                  : labs.map(l => {
+                    const s = yr.byLab[l];
+                    return {
+                      color: labColor(l),
+                      label: labNames[l],
+                      value: s.models ? `${fmt1(s.avg)} (${s.models} model${s.models === 1 ? '' : 's'})` : 'no models',
+                    };
+                  }))}
               />
             </ChartCard>
           </>
