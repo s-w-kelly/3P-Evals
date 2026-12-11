@@ -71,8 +71,15 @@
   color: var(--text-secondary);
   line-height: 1.6;
   max-width: 70ch;
-  margin-bottom: 32px;
+  margin-bottom: 16px;
   text-wrap: pretty;
+}
+
+/* Collapsible explainer (base styles are .stt-notes in SafetyTestingTracker.css,
+   which loads after this file, hence the doubled class) */
+.stt-notes.dt-notes {
+  margin-top: 24px;
+  margin-bottom: 32px;
 }
 
 .dt-intro strong {

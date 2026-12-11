@@ -51,6 +51,13 @@ function useElementWidth() {
   return [ref, width];
 }
 
+// Same chevron as the dashboard's; styled by .stt-chevron in SafetyTestingTracker.css.
+const Chevron = ({ size = 10 }) => (
+  <svg className="stt-chevron" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="6 9 12 15 18 9" />
+  </svg>
+);
+
 const Swatch = ({ color, square }) => (
   <span className={`dt-swatch${square ? ' dt-swatch-sq' : ''}`} style={{ background: color }} />
 );
@@ -691,6 +698,15 @@ export default function DataTab() {
   const [showAllModels, setShowAllModels] = useState(false);
   const [avgSplit, setAvgSplit] = useState('combined');
   const [tip, setTip] = useState(null);
+  const [infoOpen, setInfoOpen] = useState(false);
+  const infoRef = useRef(null);
+  const [infoMaxHeight, setInfoMaxHeight] = useState('0px');
+
+  useEffect(() => {
+    if (infoRef.current) {
+      setInfoMaxHeight(infoOpen ? `${infoRef.current.scrollHeight}px` : '0px');
+    }
+  }, [infoOpen]);
 
   const onTip = useCallback((e, title, lines) => {
     if (!e) {
@@ -838,10 +854,51 @@ export default function DataTab() {
       </h2>
       <p className="dt-intro">
         Aggregate statistics computed from every model and evaluation listed on the dashboard.
-        An <em>engagement</em> is one evaluator working on one model, however many domains it covered.
-        An <em>evaluation</em> is one eval in one domain, so an evaluator that tested a model in three
-        domains counts as one engagement and three evaluations. Use <strong>Count</strong> to choose which the charts count.
       </p>
+
+      {/* Collapsible explainer, same pattern as the dashboard's methodology notes */}
+      <div className={`stt-notes dt-notes no-print${infoOpen ? ' is-open' : ''}`}>
+        <div
+          className="stt-notes-head"
+          onClick={() => setInfoOpen(o => !o)}
+          role="button"
+          tabIndex={0}
+          aria-expanded={infoOpen}
+          onKeyDown={(e) => e.key === 'Enter' && setInfoOpen(o => !o)}
+        >
+          <span className="stt-notes-title">Metrics and Model Classification</span>
+          <button
+            className="stt-text-btn"
+            tabIndex={-1}
+            onClick={(e) => {
+              e.stopPropagation();
+              setInfoOpen(o => !o);
+            }}
+          >
+            {infoOpen ? 'Collapse' : 'Expand'}
+            <Chevron />
+          </button>
+        </div>
+        <div ref={infoRef} className="stt-collapse" style={{ maxHeight: infoMaxHeight }}>
+          <div className="stt-notes-body notes-html">
+            <p>
+              <strong>Available metrics</strong>:
+              An <em>engagement</em> is one evaluator working on one model, however many domains it covered.
+              An <em>evaluation</em> is one eval in one domain, counting multiple evals performed by the same evaluator.
+              So, e.g., an evaluator that tested a model in three domains counts as one engagement and three evaluations.
+              Use <strong>Count</strong> to select which metric the charts use.
+            </p>
+            <p>
+              <strong>Model classification</strong>:
+              The data can be computed using only <em>frontier</em> models or <em>non-frontier</em> models. These are classified primarily using the{' '}
+              <a href="https://epoch.ai/eci?view=graph&tab=release-date&showFrontierTrend=true" target="_blank" rel="noopener noreferrer">
+                Epoch Capabilities Index frontier trend
+              </a>.
+              Use <strong>Models</strong> to select which type the charts use.
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* Filters (shared by every view) */}
       <div className="dt-filters">
