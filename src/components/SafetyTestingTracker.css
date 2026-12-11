@@ -373,6 +373,78 @@
   margin-bottom: 14px;
 }
 
+.stt-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+}
+
+.stt-seg button {
+  height: 28px;
+  padding: 0 12px;
+  font: 500 0.84375rem var(--font-body);
+  background: transparent;
+  color: var(--text-tertiary);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.stt-seg button:hover {
+  color: var(--text-primary);
+}
+
+.stt-seg button[aria-pressed="true"] {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 1px var(--border-light), var(--shadow-sm);
+}
+
+/* Lab picker and paging arrows for the lab focus view */
+.stt-focus-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 14px;
+}
+
+.stt-focus-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stt-focus-count {
+  font-size: 0.84375rem;
+  color: var(--text-tertiary);
+  margin-right: 8px;
+}
+
+.stt-arrow-btn {
+  margin-left: 0;
+  background: var(--bg-tertiary);
+}
+
+.stt-arrow-btn .stt-chevron {
+  transform: rotate(90deg);
+}
+
+.stt-arrow-btn.is-next .stt-chevron {
+  transform: rotate(-90deg);
+}
+
+.stt-arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
+}
+
 .stt-legend {
   display: flex;
   flex-wrap: wrap;
@@ -404,15 +476,53 @@
 }
 
 .stt-grid-scroll {
+  --first-col: 210px;
   overflow-x: auto;
   border-top: 2px solid var(--rule);
+  /* Lets the focus grid size its columns from this box's width (cqw) */
+  container-type: inline-size;
+}
+
+/* Snap whole model columns into place just right of the sticky domain column */
+.stt-grid-scroll.is-focus {
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--first-col);
 }
 
 .stt-grid {
-  --first-col: 210px;
   display: grid;
   grid-template-columns: var(--first-col) repeat(var(--lab-count), minmax(150px, 1fr));
   min-width: 1000px;
+}
+
+/* One column per model, as wide as a lab column in the compare view, so it scrolls */
+.stt-grid-focus {
+  grid-template-columns:
+    var(--first-col)
+    repeat(var(--model-count), max(150px, calc((100cqw - var(--first-col)) / var(--lab-count))));
+  min-width: 0;
+}
+
+.stt-grid-focus .stt-lab-head {
+  scroll-snap-align: start;
+}
+
+.stt-model-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+.stt-model-tag {
+  padding: 1px 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
 }
 
 /* The domain column stays put while the grid scrolls sideways */
@@ -762,7 +872,7 @@
   .stt-eval-group-label {
     padding-top: 0;
   }
-  .stt-grid {
+  .stt-grid-scroll {
     --first-col: 140px;
   }
   .stt-acc-head {

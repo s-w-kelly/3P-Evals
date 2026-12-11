@@ -15,6 +15,26 @@ const tabs = [
   { id: 'analysis', label: 'Analysis' },
 ];
 
+const fmtReleased = (value) => new Date(`${value}T00:00:00Z`)
+  .toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+// A lab's models, newest release first; undated models keep their listed order at the end.
+const modelsNewestFirst = (lab) => Object.entries(lab.models)
+  .map(([name, data], i) => ({ name, data, i }))
+  .sort((a, b) => {
+    const ra = a.data.released || '';
+    const rb = b.data.released || '';
+    if (ra && rb && ra !== rb) return rb.localeCompare(ra);
+    if (!ra !== !rb) return ra ? -1 : 1;
+    return a.i - b.i;
+  });
+
+// The lab focus view is linkable as #focus/<labId>.
+const focusLabFromHash = () => {
+  const [head, labId] = window.location.hash.slice(1).split('/');
+  return head === 'focus' && labsData[labId] ? labId : null;
+};
+
 const categoryLabels = {
   private: "Private Organizations",
   public: "Government Agencies",
@@ -66,19 +86,30 @@ export default function SafetyTestingTracker() {
     )
   );
   const [highlightedEvaluator, setHighlightedEvaluator] = useState(null);
+  // 'compare' shows one selected model per lab; 'focus' shows every model of focusLab.
+  const [gridView, setGridView] = useState(() => (focusLabFromHash() ? 'focus' : 'compare'));
+  const [focusLab, setFocusLab] = useState(() => focusLabFromHash() || Object.keys(labsData)[0]);
+  const gridScrollRef = useRef(null);
+  const [gridEdges, setGridEdges] = useState({ start: true, end: true });
   const [notesOpen, setNotesOpen] = useState(false);
   const notesRef = useRef(null);
   const [notesMaxHeight, setNotesMaxHeight] = useState('0px');
   // The tab lives in the URL hash (#data, #analysis, #data/<view>) so it can be linked to.
+  // The dashboard has no hash, except #focus/<labId> in the lab focus view.
   const [activeTab, setActiveTabState] = useState(() => {
     const id = window.location.hash.slice(1).split('/')[0];
     return tabs.some(t => t.id === id) ? id : 'dashboard';
   });
   const setActiveTab = (id) => {
     setActiveTabState(id);
-    const { pathname, search } = window.location;
-    window.history.replaceState(null, '', id === 'dashboard' ? pathname + search : `#${id}`);
+    if (id !== 'dashboard') window.history.replaceState(null, '', `#${id}`);
   };
+
+  useEffect(() => {
+    if (activeTab !== 'dashboard') return;
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, '', gridView === 'focus' ? `#focus/${focusLab}` : pathname + search);
+  }, [activeTab, gridView, focusLab]);
   const [openAccordions, setOpenAccordions] = useState({});
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -101,6 +132,35 @@ export default function SafetyTestingTracker() {
     document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
     localStorage.setItem('darkMode', darkMode);
   }, [darkMode]);
+
+  // Tracks whether the grid can scroll further left/right, for the arrow buttons.
+  const updateGridEdges = useCallback(() => {
+    const el = gridScrollRef.current;
+    if (!el) return;
+    setGridEdges({
+      start: el.scrollLeft <= 1,
+      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1,
+    });
+  }, []);
+
+  // Start each lab at its newest model.
+  useEffect(() => {
+    if (gridScrollRef.current) gridScrollRef.current.scrollLeft = 0;
+    updateGridEdges();
+  }, [gridView, focusLab, activeTab, updateGridEdges]);
+
+  useEffect(() => {
+    window.addEventListener('resize', updateGridEdges);
+    return () => window.removeEventListener('resize', updateGridEdges);
+  }, [updateGridEdges]);
+
+  // Scroll by one screenful of model columns (everything right of the sticky domain column).
+  const scrollGrid = (dir) => {
+    const el = gridScrollRef.current;
+    if (!el) return;
+    const corner = el.querySelector('.stt-grid-corner');
+    el.scrollBy({ left: dir * (el.clientWidth - (corner?.offsetWidth || 0)), behavior: 'smooth' });
+  };
 
   const handleModelChange = (labId, model) => {
     setSelectedModels(prev => ({ ...prev, [labId]: model }));
@@ -162,6 +222,7 @@ export default function SafetyTestingTracker() {
   }, []);
 
   const labEntries = Object.entries(labsData);
+  const focusModels = modelsNewestFirst(labsData[focusLab]);
 
   // Evaluator filter chip
   const EvaluatorButton = ({ name }) => {
@@ -205,6 +266,23 @@ export default function SafetyTestingTracker() {
     );
   };
 
+  // Model column header (lab focus view)
+  const ModelHeaderCell = ({ labId, lab, name, data }) => (
+    <div className="stt-lab-head stt-model-head" style={{ '--lab': getLabColor(labId, lab) }}>
+      <div className="stt-lab-name">{name}</div>
+      <div className="stt-model-meta">
+        {data.released ? fmtReleased(data.released) : 'Release date not listed'}
+        {data.frontier === true && <span className="stt-model-tag">Frontier</span>}
+      </div>
+      {data.systemCard && (
+        <a className="stt-doc-link" href={data.systemCard} target="_blank" rel="noopener noreferrer">
+          Documentation
+          <ExternalIcon size={9} />
+        </a>
+      )}
+    </div>
+  );
+
   // Eval domain row label
   const CategoryLabel = ({ category }) => (
     <div className="stt-cat">
@@ -214,10 +292,7 @@ export default function SafetyTestingTracker() {
   );
 
   // Data cell: one entry per evaluator, linking to its source
-  const DataCell = ({ labId, categoryId }) => {
-    const modelData = labsData[labId].models[selectedModels[labId]] || {};
-    const tests = modelData[categoryId] || [];
-
+  const DataCell = ({ tests = [] }) => {
     if (tests.length === 0) {
       return (
         <div className="stt-cell is-empty">
@@ -389,8 +464,12 @@ export default function SafetyTestingTracker() {
                 </div>
               </section>
 
-              {/* Legend */}
+              {/* View toggle and legend */}
               <div className="stt-toolbar">
+                <div className="stt-seg no-print" role="group" aria-label="Grid view">
+                  <button aria-pressed={gridView === 'compare'} onClick={() => setGridView('compare')}>Compare labs</button>
+                  <button aria-pressed={gridView === 'focus'} onClick={() => setGridView('focus')}>Lab focus</button>
+                </div>
                 <ul className="stt-legend">
                   <li><span className="stt-recurring-dot" />Recurring engagement</li>
                   <li><ExternalIcon size={10} />Source link</li>
@@ -398,26 +477,82 @@ export default function SafetyTestingTracker() {
                 </ul>
               </div>
 
-              {/* Main Data Grid */}
-              <section className="stt-grid-wrap">
-                <div className="stt-grid-scroll">
-                  <div className="stt-grid" style={{ '--lab-count': labEntries.length }}>
-                    {/* Header Row */}
-                    <div className="stt-grid-corner">Eval Domain</div>
+              {gridView === 'focus' && (
+                <div className="stt-focus-bar no-print">
+                  <div className="stt-chips" role="group" aria-label="Lab">
                     {labEntries.map(([labId, lab]) => (
-                      <LabHeaderCell key={labId} labId={labId} lab={lab} />
-                    ))}
-
-                    {/* Data Rows */}
-                    {testCategories.map(category => (
-                      <React.Fragment key={category.id}>
-                        <CategoryLabel category={category} />
-                        {labEntries.map(([labId]) => (
-                          <DataCell key={labId} labId={labId} categoryId={category.id} />
-                        ))}
-                      </React.Fragment>
+                      <button
+                        key={labId}
+                        className="stt-chip"
+                        aria-pressed={focusLab === labId}
+                        style={{ '--ev': getLabColor(labId, lab) }}
+                        onClick={() => setFocusLab(labId)}
+                      >
+                        <span className="stt-swatch" aria-hidden="true" />
+                        {lab.name}
+                      </button>
                     ))}
                   </div>
+                  <div className="stt-focus-nav">
+                    <span className="stt-focus-count">
+                      {focusModels.length} model{focusModels.length === 1 ? '' : 's'}, newest first
+                    </span>
+                    <button className="stt-icon-btn stt-arrow-btn" onClick={() => scrollGrid(-1)} disabled={gridEdges.start} aria-label="Newer models">
+                      <Chevron size={14} />
+                    </button>
+                    <button className="stt-icon-btn stt-arrow-btn is-next" onClick={() => scrollGrid(1)} disabled={gridEdges.end} aria-label="Older models">
+                      <Chevron size={14} />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Main Data Grid */}
+              <section className="stt-grid-wrap">
+                <div
+                  ref={gridScrollRef}
+                  className={`stt-grid-scroll${gridView === 'focus' ? ' is-focus' : ''}`}
+                  onScroll={updateGridEdges}
+                >
+                  {gridView === 'compare' ? (
+                    <div className="stt-grid" style={{ '--lab-count': labEntries.length }}>
+                      {/* Header Row */}
+                      <div className="stt-grid-corner">Eval Domain</div>
+                      {labEntries.map(([labId, lab]) => (
+                        <LabHeaderCell key={labId} labId={labId} lab={lab} />
+                      ))}
+
+                      {/* Data Rows */}
+                      {testCategories.map(category => (
+                        <React.Fragment key={category.id}>
+                          <CategoryLabel category={category} />
+                          {labEntries.map(([labId]) => (
+                            <DataCell key={labId} tests={labsData[labId].models[selectedModels[labId]]?.[category.id]} />
+                          ))}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  ) : (
+                    // Columns are sized so the same number fit on screen as in the compare view.
+                    <div
+                      className="stt-grid stt-grid-focus"
+                      style={{ '--lab-count': labEntries.length, '--model-count': focusModels.length }}
+                    >
+                      <div className="stt-grid-corner">Eval Domain</div>
+                      {focusModels.map(m => (
+                        <ModelHeaderCell key={m.name} labId={focusLab} lab={labsData[focusLab]} name={m.name} data={m.data} />
+                      ))}
+
+                      {testCategories.map(category => (
+                        <React.Fragment key={category.id}>
+                          <CategoryLabel category={category} />
+                          {focusModels.map(m => (
+                            <DataCell key={m.name} tests={m.data[category.id]} />
+                          ))}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </section>
             </>
@@ -464,7 +599,7 @@ export default function SafetyTestingTracker() {
                 Spencer Kelly
               </a>.
             </div>
-            <div>This website was built using Claude Code but all research/analysis/content is by me.</div>
+            <div>This website was built using Claude Code but all of the data entry/analysis is done by me, a human.</div>
           </div>
         </footer>
       </div>
