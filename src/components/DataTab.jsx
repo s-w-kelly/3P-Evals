@@ -937,7 +937,7 @@ export default function DataTab() {
           aria-expanded={infoOpen}
           onKeyDown={(e) => e.key === 'Enter' && setInfoOpen(o => !o)}
         >
-          <span className="stt-notes-title">Metrics and Model Classification</span>
+          <span className="stt-notes-title">User Guide</span>
           <button
             className="stt-text-btn"
             tabIndex={-1}
@@ -953,19 +953,22 @@ export default function DataTab() {
         <div ref={infoRef} className="stt-collapse" style={{ maxHeight: infoMaxHeight }}>
           <div className="stt-notes-body notes-html">
             <p>
-              <strong>Available metrics</strong>:
-              An <em>engagement</em> is one evaluator working on one model, however many domains it covered.
-              An <em>evaluation</em> is one eval in one domain, counting multiple evals performed by the same evaluator.
-              So, e.g., an evaluator that tested a model in three domains counts as one engagement and three evaluations.
-              Use <strong>Count</strong> to select which metric the charts use.
+              <strong>Labs</strong>: The data can be computed for all labs or any partial selection.
             </p>
             <p>
-              <strong>Model classification</strong>:
-              The data can be computed using only <em>frontier</em> models or <em>non-frontier</em> models. These are classified primarily using the{' '}
+              <strong>Evaluator types</strong>: The data can be computed using all evaluator types (Private, Government, or Individuals and unnamed) or any partial selection. Several charts below also have toggles to in/exclude individuals and unnamed evaluators.
+            </p>
+            <p>
+              <strong>Models</strong>: The data can be computed for all models, only <em>frontier</em> models, or only <em>non-frontier</em> models. Models are classified as frontier vs non-frontier primarily based on the{' '}
               <a href="https://epoch.ai/eci?view=graph&tab=release-date&showFrontierTrend=true" target="_blank" rel="noopener noreferrer">
                 Epoch Capabilities Index frontier trend
               </a>.
-              Use <strong>Models</strong> to select which type the charts use.
+            </p>
+            <p>
+              <strong>Count</strong>: The data can be computed using two different metrics. 
+              An <em>engagement</em> is one evaluator working on one model, however many domains it covered.
+              An <em>evaluation</em> is one eval in one domain, counting multiple evals performed by the same evaluator.
+              So, e.g., an evaluator that tested a model in three domains counts as one engagement and three evaluations.
             </p>
           </div>
         </div>
