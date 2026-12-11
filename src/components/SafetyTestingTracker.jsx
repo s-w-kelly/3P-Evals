@@ -69,7 +69,16 @@ export default function SafetyTestingTracker() {
   const [notesOpen, setNotesOpen] = useState(false);
   const notesRef = useRef(null);
   const [notesMaxHeight, setNotesMaxHeight] = useState('0px');
-  const [activeTab, setActiveTab] = useState('dashboard');
+  // The tab lives in the URL hash (#data, #analysis, #data/<view>) so it can be linked to.
+  const [activeTab, setActiveTabState] = useState(() => {
+    const id = window.location.hash.slice(1).split('/')[0];
+    return tabs.some(t => t.id === id) ? id : 'dashboard';
+  });
+  const setActiveTab = (id) => {
+    setActiveTabState(id);
+    const { pathname, search } = window.location;
+    window.history.replaceState(null, '', id === 'dashboard' ? pathname + search : `#${id}`);
+  };
   const [openAccordions, setOpenAccordions] = useState({});
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== 'undefined') {

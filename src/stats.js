@@ -8,7 +8,12 @@
  * Counting units:
  * - "Engagement" = one (model, evaluator) pair. An evaluator listed under three
  *   domains for the same model counts once.
- * - Domain-level stats (heatmap) count one entry per (model, evaluator, domain).
+ * - "Evaluation" = one entry as listed in labsData. Each eval is filed under one
+ *   domain, so an evaluator listed under three domains counts three times.
+ *   Domain-level stats always count evaluations.
+ *
+ * Count-based stats read `units`, which filterData sets to the pairs or the
+ * records depending on the selected unit.
  */
 
 import { labsData, testCategories, evaluators } from './data';
@@ -87,10 +92,12 @@ if (import.meta.env?.DEV && unregisteredEvaluators.length) {
  * Applies lab, evaluator-type, and model-scope filters.
  * scope: 'all' | 'frontier' (only models marked frontier: true)
  *        | 'nonfrontier' (only models marked frontier: false).
- * Returns { models, records, pairs } where pairs are unique (model, evaluator)
- * engagements with the domains each covered.
+ * unit: 'engagements' | 'evaluations' — what count-based stats count.
+ * Returns { models, records, pairs, units } where records are evaluations,
+ * pairs are unique (model, evaluator) engagements with the domains each
+ * covered, and units is whichever of the two the unit selects.
  */
-export function filterData({ labs, types, scope = 'all' }) {
+export function filterData({ labs, types, scope = 'all', unit = 'engagements' }) {
   const labSet = new Set(labs);
   const typeSet = new Set(types);
   const inScope = (m) => (
@@ -120,7 +127,8 @@ export function filterData({ labs, types, scope = 'all' }) {
     pair.categories.add(r.category);
   });
 
-  return { models, records, pairs: [...pairMap.values()] };
+  const pairs = [...pairMap.values()];
+  return { models, records, pairs, units: unit === 'evaluations' ? records : pairs };
 }
 
 const modelKey = (labId, model) => `${labId}|${model}`;
@@ -136,29 +144,33 @@ const countBy = (items, keyFn) => {
 
 // ---------- Summary ----------
 
-export function summaryStats({ models, pairs }) {
+export function summaryStats({ models, pairs, records, units }) {
   const modelsWithAny = new Set(pairs.map(p => modelKey(p.labId, p.model)));
   const namedOrgs = new Set(pairs.filter(p => p.type !== 'other').map(p => p.evaluator));
-  const governmentPairs = pairs.filter(p => p.type === 'public').length;
+  const governmentUnits = units.filter(u => u.type === 'public').length;
   return {
     models: models.length,
+    count: units.length,
     engagements: pairs.length,
+    evaluations: records.length,
     namedOrgs: namedOrgs.size,
     coverage: models.length ? modelsWithAny.size / models.length : 0,
     modelsWithAny: modelsWithAny.size,
-    avgPerModel: models.length ? pairs.length / models.length : 0,
-    governmentShare: pairs.length ? governmentPairs / pairs.length : 0,
+    avgPerModel: models.length ? units.length / models.length : 0,
+    governmentShare: units.length ? governmentUnits / units.length : 0,
   };
 }
 
 // ---------- Lab comparison ----------
 
-export function labStats({ models, pairs }, labs) {
+export function labStats({ models, pairs, records, units }, labs) {
   return labs.map(labId => {
     const labModels = models.filter(m => m.labId === labId);
     const labPairs = pairs.filter(p => p.labId === labId);
+    const labRecords = records.filter(r => r.labId === labId);
+    const labUnits = units.filter(u => u.labId === labId);
     const withAny = new Set(labPairs.map(p => p.model));
-    const byEvaluator = Object.entries(countBy(labPairs, p => p.evaluator))
+    const byEvaluator = Object.entries(countBy(labUnits, u => u.evaluator))
       .sort((a, b) => b[1] - a[1]);
     const top3 = byEvaluator.slice(0, 3).reduce((sum, [, n]) => sum + n, 0);
     return {
@@ -167,11 +179,14 @@ export function labStats({ models, pairs }, labs) {
       models: labModels.length,
       modelsWithAny: withAny.size,
       coverage: labModels.length ? withAny.size / labModels.length : 0,
+      count: labUnits.length,
       engagements: labPairs.length,
-      avgPerModel: labModels.length ? labPairs.length / labModels.length : 0,
+      evaluations: labRecords.length,
+      evalsPerEngagement: labPairs.length ? labRecords.length / labPairs.length : 0,
+      avgPerModel: labModels.length ? labUnits.length / labModels.length : 0,
       distinctEvaluators: byEvaluator.length,
       topEvaluators: byEvaluator.slice(0, 3).map(([name, n]) => ({ name, n })),
-      top3Share: labPairs.length ? top3 / labPairs.length : 0,
+      top3Share: labUnits.length ? top3 / labUnits.length : 0,
     };
   });
 }
@@ -180,7 +195,7 @@ export function labStats({ models, pairs }, labs) {
 
 /**
  * For each lab and domain: share of the lab's models with at least one
- * third-party eval in that domain, plus the raw entry count.
+ * third-party eval in that domain, plus the number of evaluations.
  */
 export function domainMatrix({ models, records }, labs) {
   return labs.map(labId => {
@@ -199,7 +214,7 @@ export function domainMatrix({ models, records }, labs) {
   });
 }
 
-// Total entries per domain across the selected labs (for the column footer).
+// Total evaluations per domain across the selected labs (for the column footer).
 export function domainTotals({ records }) {
   return testCategories.map(cat => ({
     category: cat.id,
@@ -210,12 +225,12 @@ export function domainTotals({ records }) {
 // ---------- Evaluators ----------
 
 /**
- * One row per evaluator: engagements broken down by lab, domains covered,
- * number of labs served. Sorted by total engagements, descending.
+ * One row per evaluator: units counted by lab, evaluations per domain,
+ * number of labs served. Sorted by total, descending.
  */
-export function evaluatorStats({ pairs, records }, labs) {
+export function evaluatorStats({ units, records }, labs) {
   const byName = {};
-  pairs.forEach(p => {
+  units.forEach(p => {
     if (!byName[p.evaluator]) {
       byName[p.evaluator] = {
         name: p.evaluator,
@@ -243,6 +258,41 @@ export function evaluatorStats({ pairs, records }, labs) {
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 }
 
+// ---------- Models ----------
+
+/**
+ * One row per model with at least one unit: count by evaluator type, the
+ * evaluators involved, and evaluations per domain. Sorted by total, descending.
+ */
+export function modelStats({ models, records, units }) {
+  const byModel = {};
+  models.forEach(m => {
+    byModel[modelKey(m.labId, m.model)] = {
+      labId: m.labId,
+      model: m.model,
+      released: m.released,
+      total: 0,
+      byType: Object.fromEntries(evaluatorTypes.map(t => [t, 0])),
+      evaluators: new Set(),
+      domains: {},
+    };
+  });
+  units.forEach(u => {
+    const row = byModel[modelKey(u.labId, u.model)];
+    row.total += 1;
+    row.byType[u.type] += 1;
+    row.evaluators.add(u.evaluator);
+  });
+  records.forEach(r => {
+    const row = byModel[modelKey(r.labId, r.model)];
+    row.domains[r.category] = (row.domains[r.category] || 0) + 1;
+  });
+  return Object.values(byModel)
+    .filter(row => row.total > 0)
+    .map(row => ({ ...row, evaluators: [...row.evaluators].sort() }))
+    .sort((a, b) => b.total - a.total || (b.released || 0) - (a.released || 0) || a.model.localeCompare(b.model));
+}
+
 // ---------- Government vs private ----------
 
 export const comparedTypes = ['public', 'private'];
@@ -250,12 +300,13 @@ export const comparedTypes = ['public', 'private'];
 /**
  * Compares government and private evaluators. Per lab (and across all
  * selected labs): models evaluated by at least one evaluator of each type.
- * Per domain: models covered, entries, and the domain's share of that type's
- * entries.
+ * Per domain: models covered, evaluations, and the domain's share of that
+ * type's evaluations.
  */
-export function typeComparison({ models, pairs, records }, labs) {
+export function typeComparison({ models, pairs, records, units }, labs) {
   const byType = (type) => {
     const typePairs = pairs.filter(p => p.type === type);
+    const typeUnits = units.filter(u => u.type === type);
     const typeRecords = records.filter(r => r.type === type);
     const modelsHit = new Set(typePairs.map(p => modelKey(p.labId, p.model)));
     const byLab = labs.map(labId => {
@@ -266,7 +317,7 @@ export function typeComparison({ models, pairs, records }, labs) {
         models: labModels,
         evaluated: hit,
         share: labModels ? hit / labModels : 0,
-        engagements: typePairs.filter(p => p.labId === labId).length,
+        count: typeUnits.filter(u => u.labId === labId).length,
       };
     });
     const domains = testCategories.map(cat => {
@@ -283,7 +334,7 @@ export function typeComparison({ models, pairs, records }, labs) {
     return {
       type,
       evaluators: new Set(typePairs.map(p => p.evaluator)).size,
-      engagements: typePairs.length,
+      count: typeUnits.length,
       entries: typeRecords.length,
       evaluated: modelsHit.size,
       share: models.length ? modelsHit.size / models.length : 0,
@@ -332,9 +383,9 @@ export function ecosystemGrowth({ pairs }) {
   return points;
 }
 
-// Evaluator count for every dated model.
-export function evaluatorsPerModel({ models, pairs }) {
-  const counts = countBy(pairs, p => modelKey(p.labId, p.model));
+// Unit count (evaluators or evaluations) for every dated model.
+export function evaluatorsPerModel({ models, units }) {
+  const counts = countBy(units, u => modelKey(u.labId, u.model));
   return models
     .filter(m => m.released)
     .map(m => ({ ...m, count: counts[modelKey(m.labId, m.model)] || 0 }))
@@ -342,12 +393,12 @@ export function evaluatorsPerModel({ models, pairs }) {
 }
 
 /**
- * Per release year: engagements by evaluator type, and how many were
+ * Per release year: units by evaluator type, and how many were
  * recurring relationships.
  */
-export function yearlyBreakdown({ pairs }) {
+export function yearlyBreakdown({ units }) {
   const years = {};
-  pairs.filter(p => p.released).forEach(p => {
+  units.filter(p => p.released).forEach(p => {
     const year = p.released.getUTCFullYear();
     if (!years[year]) years[year] = { year, total: 0, recurring: 0, private: 0, public: 0, other: 0 };
     const y = years[year];
@@ -359,7 +410,7 @@ export function yearlyBreakdown({ pairs }) {
 }
 
 /**
- * Per release year: average number of third-party evaluators per model,
+ * Per release year: average units (evaluators or evaluations) per model,
  * across all selected labs and for each lab. Models with no disclosed
  * evaluators count as zero. Takes the output of evaluatorsPerModel.
  */
