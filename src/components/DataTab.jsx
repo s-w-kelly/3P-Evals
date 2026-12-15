@@ -21,6 +21,8 @@ import {
   yearlyBreakdown,
   comparedTypes,
   typeComparison,
+  topEvaluatorShare,
+  TOP_N,
 } from '../stats';
 import './DataTab.css';
 
@@ -74,7 +76,7 @@ const Legend = ({ items, square }) => (
   </div>
 );
 
-function DataTable({ columns, rows }) {
+function DataTable({ columns, rows, footer }) {
   return (
     <div className="dt-scroll">
       <table className="dt-table">
@@ -94,6 +96,15 @@ function DataTable({ columns, rows }) {
             </tr>
           ))}
         </tbody>
+        {footer && (
+          <tfoot>
+            <tr>
+              {columns.map(col => (
+                <td key={col.key} className={col.num ? 'num' : ''}>{footer[col.key]}</td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
       </table>
     </div>
   );
@@ -445,6 +456,23 @@ function EvaluatorYearMatrix({ years, rows, countLabel, onTip }) {
               <div className="dt-mx-num">{row.yearsActive}</div>
             </React.Fragment>
           ))}
+          <div className="dt-mx-name dt-yr-total">Active evaluators</div>
+          {years.map(y => {
+            const active = rows.filter(r => r.byYear[y]);
+            return (
+              <div key={y} className="dt-mx-num dt-yr-total"
+                onMouseMove={(e) => onTip(e, `${y} · ${active.length} active evaluator${active.length === 1 ? '' : 's'}`,
+                  evaluatorTypes
+                    .map(t => ({ t, n: active.filter(r => r.type === t).length }))
+                    .filter(({ n }) => n > 0)
+                    .map(({ t, n }) => ({ color: typeColor(t), label: evaluatorTypeLabels[t], value: n })))}
+                onMouseLeave={() => onTip(null)}
+              >
+                {active.length}
+              </div>
+            );
+          })}
+          <div className="dt-yr-total" />
         </div>
       </div>
       <div className="dt-hm-scale">
@@ -720,7 +748,7 @@ function YearColumns({ years, series, valueOf, format, yMaxOverride, grouped, on
                   <text x={cx} y={height - pad.b + 16} textAnchor="middle">{yr.year}</text>
                   {series.length === 1 && (
                     <text x={cx} y={y(peaks[i]) - 6} textAnchor="middle" style={{ fill: 'var(--text-secondary)' }}>
-                      {format(peaks[i])}
+                      {valueOf(yr, series[0].key) == null ? 'n/a' : format(peaks[i])}
                     </text>
                   )}
                 </g>
@@ -867,6 +895,7 @@ export default function DataTab() {
   const matrix = useMemo(() => domainMatrix(data, labs), [data, labs]);
   const evaluatorRows = useMemo(() => evaluatorStats(data, labs), [data, labs]);
   const byYear = useMemo(() => evaluatorYears(data), [data]);
+  const concentration = useMemo(() => topEvaluatorShare(data), [data]);
   const dates = useMemo(() => datedCoverage(data.models), [data]);
   const growth = useMemo(() => ecosystemGrowth(data), [data]);
   const perModel = useMemo(() => evaluatorsPerModel(data), [data]);
@@ -1334,6 +1363,62 @@ export default function DataTab() {
           </section>
 
           <section className="dt-section">
+            <h3 className="dt-section-title">How concentrated is third-party testing?</h3>
+            <p className="dt-section-sub">
+              The share of {u.noun} performed by the {TOP_N} most active evaluator organizations each year.
+              {concentration.overall.share !== null && (
+                <>
+                  {' '}Across all years, the top {TOP_N} ({concentration.overall.top.map(t => t.name).join(', ')}){' '}
+                  account for {pct(concentration.overall.share)} of {u.noun}.
+                </>
+              )}
+            </p>
+            <ChartCard
+              title={`Top-${TOP_N} evaluators’ share of ${u.noun}`}
+              subtitle={`By model release year. Individuals and unnamed evaluators count toward the total but not the top ${TOP_N}. Years with ${TOP_N} or fewer named evaluators are marked n/a.`}
+              table={{
+                columns: [
+                  { key: 'year', label: 'Year' },
+                  { key: 'share', label: `Top-${TOP_N} share`, num: true },
+                  { key: 'topCount', label: `Top-${TOP_N} ${u.noun}`, num: true },
+                  { key: 'total', label: `All ${u.noun}`, num: true },
+                  { key: 'named', label: 'Named evaluators', num: true },
+                  { key: 'top', label: `Top ${TOP_N}` },
+                ],
+                rows: [...concentration.years, { ...concentration.overall, year: 'All years' }].map(yr => ({
+                  year: yr.year,
+                  share: yr.share === null ? 'n/a' : pct(yr.share),
+                  topCount: yr.topCount,
+                  total: yr.total,
+                  named: yr.named,
+                  top: yr.top.map(t => `${t.name} (${t.n})`).join(', '),
+                })),
+              }}
+            >
+              <YearColumns
+                years={concentration.years}
+                grouped
+                series={[{ key: 'share', label: `Top-${TOP_N} share`, color: 'var(--viz-seq)' }]}
+                valueOf={(yr) => yr.share}
+                format={pct}
+                yMaxOverride={1}
+                onTip={onTip}
+                tipLines={yr => (yr.share === null
+                  ? [{ label: `Only ${yr.named} named evaluator${yr.named === 1 ? '' : 's'} this year` }]
+                  : [
+                    { label: `Top-${TOP_N} share`, value: `${pct(yr.share)} (${yr.topCount} of ${yr.total})` },
+                    ...yr.top.map(t => ({ label: t.name, value: t.n })),
+                  ])}
+              />
+              {dates.dated < dates.total && (
+                <p className="dt-footnote">
+                  {dates.total - dates.dated} of {dates.total} models have no release date and are left out of the yearly figures.
+                </p>
+              )}
+            </ChartCard>
+          </section>
+
+          <section className="dt-section">
             <h3 className="dt-section-title">Who keeps coming back?</h3>
             <p className="dt-section-sub">
               The years each evaluator has worked in, by model release date, separating ongoing relationships from one-offs.
@@ -1368,6 +1453,10 @@ export default function DataTab() {
                   yearsActive: r.yearsActive,
                   total: r.total,
                 })),
+                footer: {
+                  name: 'Active evaluators',
+                  ...Object.fromEntries(byYear.years.map(y => [String(y), yearRows.filter(r => r.byYear[y]).length])),
+                },
               }}
             >
               <Legend items={types.filter(t => yearsIncludeOther || t !== 'other').map(t => ({

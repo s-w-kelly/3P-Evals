@@ -549,6 +549,15 @@
   height: 28px;
 }
 
+/* Totals row under the evaluator x year grid */
+.dt-yr-grid .dt-yr-total {
+  min-height: 32px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border-dark);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
 .dt-footnote {
   font-size: 0.75rem;
   color: var(--text-muted);
@@ -691,6 +700,13 @@
 
 .dt-table td {
   color: var(--text-secondary);
+}
+
+.dt-table tfoot td {
+  font-weight: 600;
+  color: var(--text-primary);
+  border-top: 1px solid var(--border-dark);
+  border-bottom: none;
 }
 
 .dt-table td.num,

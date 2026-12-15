@@ -301,6 +301,45 @@ export function evaluatorYears({ units }) {
   return { years, rows };
 }
 
+export const TOP_N = 5;
+
+/**
+ * Per release year (plus all years together): share of units performed by
+ * the TOP_N most active named evaluators. Individuals and unnamed evaluators
+ * count toward the total but can't be among the top, since they are
+ * catch-all groups rather than organizations. share is null when there are
+ * TOP_N or fewer named evaluators, where the figure would say nothing about
+ * concentration.
+ */
+export function topEvaluatorShare({ units }) {
+  const summarize = (list) => {
+    const byEvaluator = Object.entries(countBy(list.filter(u => u.type !== 'other'), u => u.evaluator))
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const top = byEvaluator.slice(0, TOP_N).map(([name, n]) => ({ name, n }));
+    const topCount = top.reduce((s, t) => s + t.n, 0);
+    return {
+      total: list.length,
+      named: byEvaluator.length,
+      top,
+      topCount,
+      share: byEvaluator.length > TOP_N && list.length ? topCount / list.length : null,
+    };
+  };
+  const dated = units.filter(u => u.released);
+  const byYear = {};
+  dated.forEach(u => {
+    const year = u.released.getUTCFullYear();
+    if (!byYear[year]) byYear[year] = [];
+    byYear[year].push(u);
+  });
+  return {
+    years: Object.entries(byYear)
+      .map(([year, list]) => ({ year: Number(year), ...summarize(list) }))
+      .sort((a, b) => a.year - b.year),
+    overall: summarize(units),
+  };
+}
+
 // ---------- Models ----------
 
 /**
