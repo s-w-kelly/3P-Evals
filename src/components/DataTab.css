@@ -642,6 +642,16 @@
   stroke-width: 2;
 }
 
+/* Longer dashes than .dt-yearline, in the lab's color, so the trend reads apart from both
+   the year boundaries and the solid frontier line. */
+.dt-svg .dt-trendline {
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
 .dt-svg .dt-hit {
   fill: transparent;
   cursor: default;

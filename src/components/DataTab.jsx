@@ -547,6 +547,42 @@ function GrowthChart({ points, onTip }) {
   );
 }
 
+/**
+ * Least-squares line through (time, count) points, spanning the points' date range
+ * and clipped to [0, yMax]. Returns null with fewer than two distinct dates.
+ */
+const trendSegment = (points, yMax) => {
+  const ts = points.map(p => p.released.getTime());
+  const n = ts.length;
+  if (n < 2) return null;
+  const tMean = ts.reduce((s, t) => s + t, 0) / n;
+  const vMean = points.reduce((s, p) => s + p.count, 0) / n;
+  let sxx = 0;
+  let sxy = 0;
+  points.forEach((p, i) => {
+    sxx += (ts[i] - tMean) ** 2;
+    sxy += (ts[i] - tMean) * (p.count - vMean);
+  });
+  if (sxx === 0) return null;
+  const slope = sxy / sxx;
+  const at = (t) => vMean + slope * (t - tMean);
+  let a = Math.min(...ts);
+  let b = Math.max(...ts);
+  // Shrink the span to where the line stays inside the plot's value range.
+  [0, yMax].forEach(bound => {
+    if (slope === 0) return;
+    const tb = tMean + (bound - vMean) / slope;
+    const outsideAtA = bound === 0 ? at(a) < 0 : at(a) > yMax;
+    const outsideAtB = bound === 0 ? at(b) < 0 : at(b) > yMax;
+    if (outsideAtA) a = Math.max(a, tb);
+    if (outsideAtB) b = Math.min(b, tb);
+  });
+  if (a >= b) return null;
+  return { t0: a, v0: at(a), t1: b, v1: at(b), slope };
+};
+
+const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
+
 /** Small multiples: evaluators per model over time, one panel per lab. */
 function PerModelPanels({ data, labs, countLabel, onTip }) {
   const [ref, width] = useElementWidth();
@@ -579,6 +615,23 @@ function PerModelPanels({ data, labs, countLabel, onTip }) {
               {points.length === 0 && (
                 <text x={panelW / 2} y={height / 2} textAnchor="middle">No dated models</text>
               )}
+              {/* Linear trend across every plotted model for this lab. */}
+              {(() => {
+                const trend = trendSegment(points, yMax);
+                if (!trend) return null;
+                const perYear = trend.slope * MS_PER_YEAR;
+                return (
+                  <g onMouseMove={(e) => onTip(e, `${labNames[labId]} trend`, [
+                    { label: `${perYear >= 0 ? '+' : '−'}${fmt1(Math.abs(perYear))} ${countLabel.toLowerCase()} per model per year` },
+                  ])}
+                    onMouseLeave={() => onTip(null)}
+                  >
+                    <line className="dt-hit" x1={x(trend.t0)} y1={y(trend.v0)} x2={x(trend.t1)} y2={y(trend.v1)} stroke="transparent" strokeWidth="10" />
+                    <line className="dt-trendline" x1={x(trend.t0)} y1={y(trend.v0)} x2={x(trend.t1)} y2={y(trend.v1)}
+                      stroke={labColor(labId)} />
+                  </g>
+                );
+              })()}
               {/* Connect frontier models so their trend reads apart from the rest. */}
               {(() => {
                 const frontier = points.filter(p => p.frontier === true);
@@ -762,6 +815,7 @@ export default function DataTab() {
   const [domainIncludeOther, setDomainIncludeOther] = useState(false);
   const [yearsIncludeOther, setYearsIncludeOther] = useState(false);
   const [showAllModels, setShowAllModels] = useState(false);
+  const [modelSort, setModelSort] = useState('count');
   const [avgSplit, setAvgSplit] = useState('combined');
   const [tip, setTip] = useState(null);
   const [infoOpen, setInfoOpen] = useState(false);
@@ -804,7 +858,12 @@ export default function DataTab() {
   );
   const summary = useMemo(() => summaryStats(data), [data]);
   const byLab = useMemo(() => labStats(data, labs), [data, labs]);
-  const byModel = useMemo(() => modelStats(data), [data]);
+  const modelsByCount = useMemo(() => modelStats(data), [data]);
+  // Newest first; undated models go last.
+  const byModel = useMemo(() => (modelSort === 'date'
+    ? [...modelsByCount].sort((a, b) => (b.released || 0) - (a.released || 0) || b.total - a.total || a.model.localeCompare(b.model))
+    : modelsByCount
+  ), [modelsByCount, modelSort]);
   const matrix = useMemo(() => domainMatrix(data, labs), [data, labs]);
   const evaluatorRows = useMemo(() => evaluatorStats(data, labs), [data, labs]);
   const byYear = useMemo(() => evaluatorYears(data), [data]);
@@ -1163,18 +1222,26 @@ export default function DataTab() {
           <section className="dt-section">
             <h3 className="dt-section-title">Which models get the most third-party testing?</h3>
             <p className="dt-section-sub">
-              Models ranked by {u.noun}, broken down by type of evaluator.
+              Models ranked by {u.noun} or sorted by release date, broken down by type of evaluator.
             </p>
             <ChartCard
               title="Most-tested models"
               subtitle={unit === 'engagements'
                 ? 'Number of third-party evaluators per model'
                 : 'Number of third-party evaluations per model'}
-              controls={byModel.length > TOP_MODELS && (
-                <label className="dt-check">
-                  <input type="checkbox" checked={showAllModels} onChange={(e) => setShowAllModels(e.target.checked)} />
-                  Show all {byModel.length} models
-                </label>
+              controls={(
+                <>
+                  {byModel.length > TOP_MODELS && (
+                    <label className="dt-check">
+                      <input type="checkbox" checked={showAllModels} onChange={(e) => setShowAllModels(e.target.checked)} />
+                      Show all {byModel.length} models
+                    </label>
+                  )}
+                  <div className="dt-seg" role="group" aria-label="Sort">
+                    <button aria-pressed={modelSort === 'count'} onClick={() => setModelSort('count')}>Most tested</button>
+                    <button aria-pressed={modelSort === 'date'} onClick={() => setModelSort('date')}>Newest</button>
+                  </div>
+                </>
               )}
               table={{
                 columns: [
@@ -1562,13 +1629,13 @@ export default function DataTab() {
 
               <ChartCard
                 title={`${u.perModel} over time`}
-                subtitle={scope === 'frontier'
-                  ? 'Each dot is one frontier model release'
+                subtitle={`${scope === 'frontier'
+                  ? 'Each dot is one frontier model release.'
                   : scope === 'nonfrontier'
-                    ? 'Each dot is one non-frontier model release'
+                    ? 'Each dot is one non-frontier model release.'
                     : frontierInfo.classified > 0
                       ? 'Each dot is one model release. Frontier models (classified primarily using the Epoch Capabilities Index frontier trend) are represented with filled-in dots and joined by a line.'
-                      : 'Each dot is one model release'}
+                      : 'Each dot is one model release.'} The dashed line is the linear trend across all of the lab’s models shown.`}
                 table={{
                   columns: [
                     { key: 'date', label: 'Released' },
