@@ -11,12 +11,15 @@
  * - "Evaluation" = one entry as listed in labsData. Each eval is filed under one
  *   domain, so an evaluator listed under three domains counts three times.
  *   Domain-level stats always count evaluations.
+ * - Categories marked isEval: false in data/taxonomy.js (External Review) are
+ *   left out of both, unless filterData is called with includeReviews.
  *
  * Count-based stats read `units`, which filterData sets to the pairs or the
  * records depending on the selected unit.
  */
 
 import { labsData, testCategories, evaluators } from './data';
+import { releaseInfo, FRONTIER_GAP } from './eci';
 
 // Spelling variants / renames that should roll up to one evaluator.
 // Keys are names as they may appear in labsData; values are the canonical name.
@@ -52,7 +55,7 @@ export const allModels = labIds.flatMap(labId =>
     labId,
     model,
     released: parseDate(data.released),
-    frontier: typeof data.frontier === 'boolean' ? data.frontier : null,
+    ...releaseInfo(labId, model),
   }))
 );
 
@@ -66,7 +69,8 @@ export const allRecords = labIds.flatMap(labId =>
           labId,
           model,
           released: parseDate(data.released),
-          frontier: typeof data.frontier === 'boolean' ? data.frontier : null,
+          labTop: releaseInfo(labId, model).labTop,
+          overallFrontier: releaseInfo(labId, model).overallFrontier,
           category: cat.id,
           evaluator,
           type: evaluatorType(evaluator),
@@ -88,25 +92,29 @@ if (import.meta.env?.DEV && unregisteredEvaluators.length) {
 
 // ---------- Filtering ----------
 
+const reviewCategories = new Set(testCategories.filter(c => c.isEval === false).map(c => c.id));
+
 /**
  * Applies lab, evaluator-type, and model-scope filters.
- * scope: 'all' | 'frontier' (only models marked frontier: true)
- *        | 'nonfrontier' (only models marked frontier: false).
+ * scope: 'all' | 'labTop' (the lab's top model at release)
+ *        | 'overall' (at the overall frontier at release). See eci.js.
+ * includeReviews: also count categories marked isEval: false.
  * unit: 'engagements' | 'evaluations' — what count-based stats count.
  * Returns { models, records, pairs, units } where records are evaluations,
  * pairs are unique (model, evaluator) engagements with the domains each
  * covered, and units is whichever of the two the unit selects.
  */
-export function filterData({ labs, types, scope = 'all', unit = 'engagements' }) {
+export function filterData({ labs, types, scope = 'all', unit = 'engagements', includeReviews = false }) {
   const labSet = new Set(labs);
   const typeSet = new Set(types);
   const inScope = (m) => (
-    scope === 'frontier' ? m.frontier === true
-      : scope === 'nonfrontier' ? m.frontier === false
+    scope === 'labTop' ? m.labTop
+      : scope === 'overall' ? m.overallFrontier
         : true
   );
   const models = allModels.filter(m => labSet.has(m.labId) && inScope(m));
-  const records = allRecords.filter(r => labSet.has(r.labId) && typeSet.has(r.type) && inScope(r));
+  const records = allRecords.filter(r => labSet.has(r.labId) && typeSet.has(r.type) && inScope(r)
+    && (includeReviews || !reviewCategories.has(r.category)));
 
   const pairMap = new Map();
   records.forEach(r => {
@@ -429,13 +437,6 @@ export function typeComparison({ models, pairs, records, units }, labs) {
 
 // ---------- Trends (require release dates) ----------
 
-// How many of the given models have been marked frontier true/false.
-export function frontierCoverage(models) {
-  const classified = models.filter(m => m.frontier !== null).length;
-  const frontier = models.filter(m => m.frontier === true).length;
-  return { classified, frontier, nonFrontier: classified - frontier, total: models.length };
-}
-
 export function datedCoverage(models) {
   const dated = models.filter(m => m.released).length;
   return { dated, total: models.length };
@@ -522,4 +523,30 @@ export function yearlyEvaluatorsPerModel(perModel, labs) {
       avg: avg(y),
       byLab: Object.fromEntries(Object.entries(y.byLab).map(([l, s]) => [l, { ...s, avg: avg(s) }])),
     }));
+}
+
+// ---------- Testing vs capability (needs an ECI score) ----------
+
+/**
+ * Groups scored releases by how far behind the best model they were at
+ * release. Takes the output of evaluatorsPerModel.
+ */
+export function capabilityBands(perModel) {
+  const scored = perModel.filter(m => m.eci !== null);
+  return [
+    { key: 'best', label: 'Best model at release', test: m => m.gap === 0 },
+    { key: 'near', label: `Up to ${FRONTIER_GAP} points behind`, test: m => m.gap > 0 && m.gap <= FRONTIER_GAP },
+    { key: 'far', label: `More than ${FRONTIER_GAP} points behind`, test: m => m.gap > FRONTIER_GAP },
+  ].map(({ key, label, test }) => {
+    const list = scored.filter(test);
+    const tested = list.filter(m => m.count > 0).length;
+    return {
+      key,
+      label,
+      releases: list.length,
+      tested,
+      share: list.length ? tested / list.length : null,
+      avg: list.length ? list.reduce((sum, m) => sum + m.count, 0) / list.length : null,
+    };
+  });
 }

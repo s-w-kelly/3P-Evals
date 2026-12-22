@@ -13,8 +13,6 @@ import {
   evaluatorStats,
   evaluatorYears,
   datedCoverage,
-  frontierCoverage,
-  allModels,
   ecosystemGrowth,
   evaluatorsPerModel,
   yearlyEvaluatorsPerModel,
@@ -23,7 +21,9 @@ import {
   typeComparison,
   topEvaluatorShare,
   TOP_N,
+  capabilityBands,
 } from '../stats';
+import { ECI_DATE, FRONTIER_GAP } from '../eci';
 import './DataTab.css';
 
 // Color follows the lab (its brand color, else its position in labsData), never its rank or filter state.
@@ -31,6 +31,12 @@ const labColor = (labId) => `var(--lab-${labId}, var(--lab-${(labIds.indexOf(lab
 const typeColor = (type) => `var(--type-${type})`;
 
 const categoryName = Object.fromEntries(testCategories.map(c => [c.id, c.name]));
+
+// Categories counted as evaluations, with their position in testCategories.
+const evalCategories = testCategories
+  .map((cat, i) => ({ cat, i }))
+  .filter(({ cat }) => cat.isEval !== false);
+const reviewNote = 'External Review entries are shown here but aren’t counted as evaluations or engagements anywhere else on this tab.';
 
 const pct = (v) => `${Math.round(v * 100)}%`;
 const fmt1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
@@ -294,7 +300,7 @@ function DomainHeatmap({ matrix, metric, onTip }) {
                       color: mix > 55 ? '#ffffff' : 'var(--text-secondary)',
                     }}
                     onMouseMove={(e) => onTip(e, `${row.name} · ${categoryName[cell.category]}`, [
-                      { label: 'Models with a 3P eval', value: `${cell.modelsCovered} of ${row.models} (${pct(cell.share)})` },
+                      { label: 'Releases with a 3P eval', value: `${cell.modelsCovered} of ${row.models} (${pct(cell.share)})` },
                       { label: 'Evaluations', value: cell.entries },
                     ])}
                     onMouseLeave={() => onTip(null)}
@@ -445,7 +451,7 @@ function EvaluatorYearMatrix({ years, rows, countLabel, onTip }) {
                     }}
                     onMouseMove={(e) => cell && onTip(e, `${row.name} · ${y}`, [
                       { color: typeColor(row.type), label: countLabel, value: cell.count },
-                      { label: `Models: ${cell.models.join(', ')}` },
+                      { label: `Releases: ${cell.models.join(', ')}` },
                     ])}
                     onMouseLeave={() => onTip(null)}
                   >
@@ -614,7 +620,7 @@ const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
 /** Small multiples: evaluators per model over time, one panel per lab. */
 function PerModelPanels({ data, labs, countLabel, onTip }) {
   const [ref, width] = useElementWidth();
-  if (data.length === 0) return <div ref={ref} className="dt-empty">No dated models yet.</div>;
+  if (data.length === 0) return <div ref={ref} className="dt-empty">No dated releases yet.</div>;
 
   const t0 = data[0].released.getTime();
   const t1 = data[data.length - 1].released.getTime();
@@ -637,11 +643,11 @@ function PerModelPanels({ data, labs, countLabel, onTip }) {
               <Swatch color={labColor(labId)} />{labNames[labId]}
             </div>
             <svg className="dt-svg" width={panelW} height={height} role="img"
-              aria-label={`${countLabel} per ${labNames[labId]} model over time`}>
+              aria-label={`${countLabel} per ${labNames[labId]} releases over time`}>
               <TimeAxes x={x} y={y} width={panelW} height={height} pad={pad}
                 xTicks={yearTicks(new Date(t0), new Date(t1))} yTicks={valueTicks(yMax)} />
               {points.length === 0 && (
-                <text x={panelW / 2} y={height / 2} textAnchor="middle">No dated models</text>
+                <text x={panelW / 2} y={height / 2} textAnchor="middle">No dated releases</text>
               )}
               {/* Linear trend across every plotted model for this lab. */}
               {(() => {
@@ -650,7 +656,7 @@ function PerModelPanels({ data, labs, countLabel, onTip }) {
                 const perYear = trend.slope * MS_PER_YEAR;
                 return (
                   <g onMouseMove={(e) => onTip(e, `${labNames[labId]} trend`, [
-                    { label: `${perYear >= 0 ? '+' : '−'}${fmt1(Math.abs(perYear))} ${countLabel.toLowerCase()} per model per year` },
+                    { label: `${perYear >= 0 ? '+' : '−'}${fmt1(Math.abs(perYear))} ${countLabel.toLowerCase()} per release per year` },
                   ])}
                     onMouseLeave={() => onTip(null)}
                   >
@@ -660,23 +666,24 @@ function PerModelPanels({ data, labs, countLabel, onTip }) {
                   </g>
                 );
               })()}
-              {/* Connect frontier models so their trend reads apart from the rest. */}
+              {/* Connect the lab's top models so their trend reads apart from the rest. */}
               {(() => {
-                const frontier = points.filter(p => p.frontier === true);
-                if (frontier.length < 2) return null;
-                const d = frontier.map((p, i) => `${i ? 'L' : 'M'}${x(p.released.getTime())},${y(p.count)}`).join('');
+                const topModels = points.filter(p => p.labTop);
+                if (topModels.length < 2) return null;
+                const d = topModels.map((p, i) => `${i ? 'L' : 'M'}${x(p.released.getTime())},${y(p.count)}`).join('');
                 return <path d={d} fill="none" stroke={labColor(labId)} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />;
               })()}
               {points.map(p => (
                 <g key={p.model}
                   onMouseMove={(e) => onTip(e, p.model, [
-                    { label: `${fmtDate(p.released)}${p.frontier === true ? ' · frontier' : p.frontier === false ? ' · non-frontier' : ''}` },
+                    { label: `${fmtDate(p.released)}${p.labTop ? ' · lab’s top model' : ''}${p.overallFrontier ? ' · overall frontier' : ''}` },
+                    ...(p.eci !== null ? [{ label: `ECI (${p.eciModel})`, value: `${fmt1(p.eci)}${p.gap > 0 ? `, ${fmt1(p.gap)} behind best` : ', best at release'}` }] : []),
                     { color: labColor(labId), label: countLabel, value: p.count },
                   ])}
                   onMouseLeave={() => onTip(null)}
                 >
                   <circle className="dt-hit" cx={x(p.released.getTime())} cy={y(p.count)} r="10" />
-                  {p.frontier === false ? (
+                  {!p.labTop ? (
                     <circle cx={x(p.released.getTime())} cy={y(p.count)} r="3.5"
                       fill="var(--viz-surface)" stroke={labColor(labId)} strokeWidth="1.5" />
                   ) : (
@@ -791,6 +798,70 @@ function YearColumns({ years, series, valueOf, format, yMaxOverride, grouped, on
   );
 }
 
+// ---------- Testing vs capability ----------
+
+/**
+ * Scatter: gap to the best model at release (x) against evaluators or
+ * evaluations (y). Dots that would land on top of each other are nudged sideways.
+ */
+function CapabilityScatter({ data, countLabel, onTip }) {
+  const [ref, width] = useElementWidth();
+  if (data.length === 0) return <div ref={ref} className="dt-empty">No releases with an ECI score match the current filters.</div>;
+
+  const height = 320;
+  const pad = { l: 44, r: 16, t: 24, b: 44 };
+  const xMax = Math.max(10, Math.ceil(Math.max(...data.map(d => d.gap)) / 5) * 5);
+  const yMax = niceMax(Math.max(...data.map(d => d.count)));
+  // Inset so dots at zero clear the axis.
+  const x = (v) => pad.l + 12 + (v / xMax) * (width - pad.l - pad.r - 12);
+  const y = (v) => height - pad.b - (v / yMax) * (height - pad.t - pad.b);
+  const xTicks = [];
+  for (let v = 0; v <= xMax; v += 5) xTicks.push(v);
+
+  const placed = [];
+  [...data].sort((a, b) => a.gap - b.gap).forEach(d => {
+    let cx = x(d.gap);
+    while (placed.some(p => p.d.count === d.count && Math.abs(p.cx - cx) < 9)) cx += 3;
+    placed.push({ d, cx });
+  });
+
+  return (
+    <div ref={ref}>
+      {width > 0 && (
+        <svg className="dt-svg" width={width} height={height} role="img"
+          aria-label={`${countLabel} per release against distance behind the best model at release`}>
+          {valueTicks(yMax).map(v => (
+            <g key={v}>
+              <line className={v === 0 ? 'dt-baseline' : 'dt-gridline'} x1={pad.l} x2={width - pad.r} y1={y(v)} y2={y(v)} />
+              <text x={pad.l - 8} y={y(v)} dy="0.32em" textAnchor="end">{v}</text>
+            </g>
+          ))}
+          {xTicks.map(v => (
+            <text key={v} x={x(v)} y={height - pad.b + 18} textAnchor="middle">{v}</text>
+          ))}
+          <text x={(pad.l + width - pad.r) / 2} y={height - 6} textAnchor="middle">ECI points behind the best model at release</text>
+          <line className="dt-yearline" x1={x(FRONTIER_GAP)} x2={x(FRONTIER_GAP)} y1={pad.t} y2={height - pad.b} />
+          <text x={x(FRONTIER_GAP) - 6} y={pad.t - 8} textAnchor="end">Overall frontier</text>
+          {placed.map(({ d, cx }) => (
+            <g key={`${d.labId}|${d.model}`}
+              onMouseMove={(e) => onTip(e, d.model, [
+                { color: labColor(d.labId), label: labNames[d.labId], value: fmtDate(d.released) },
+                { label: countLabel, value: d.count },
+                { label: `ECI (${d.eciModel})`, value: fmt1(d.eci) },
+                { label: 'Behind best at release', value: d.gap > 0 ? fmt1(d.gap) : 'Best' },
+              ])}
+              onMouseLeave={() => onTip(null)}
+            >
+              <circle className="dt-hit" cx={cx} cy={y(d.count)} r="7" />
+              <circle className="dt-dot" cx={cx} cy={y(d.count)} r="5" fill={labColor(d.labId)} />
+            </g>
+          ))}
+        </svg>
+      )}
+    </div>
+  );
+}
+
 // ---------- Main tab ----------
 
 const views = [
@@ -812,16 +883,16 @@ const unitText = {
     noun: 'engagements',
     Noun: 'Engagements',
     count: 'Evaluators',
-    perModel: 'Evaluators per model',
+    perModel: 'Evaluators per release',
     perModelLong: 'third-party evaluators',
-    dot: 'models evaluated',
-    leaderboard: 'Number of models each evaluator worked on',
+    dot: 'releases evaluated',
+    leaderboard: 'Number of releases each evaluator worked on',
   },
   evaluations: {
     noun: 'evaluations',
     Noun: 'Evaluations',
     count: 'Evaluations',
-    perModel: 'Evaluations per model',
+    perModel: 'Evaluations per release',
     perModelLong: 'third-party evaluations',
     dot: 'evaluations',
     leaderboard: 'Number of evaluations each evaluator performed',
@@ -880,9 +951,10 @@ export default function DataTab() {
   const u = unitText[unit];
 
   const data = useMemo(() => filterData({ labs, types, scope, unit }), [labs, types, scope, unit]);
-  const frontierInfo = useMemo(
-    () => frontierCoverage(allModels.filter(m => labs.includes(m.labId))),
-    [labs]
+  // The Domains view also shows categories that aren't counted as evaluations (External Review).
+  const domainData = useMemo(
+    () => filterData({ labs, types, scope, unit, includeReviews: true }),
+    [labs, types, scope, unit]
   );
   const summary = useMemo(() => summaryStats(data), [data]);
   const byLab = useMemo(() => labStats(data, labs), [data, labs]);
@@ -892,8 +964,9 @@ export default function DataTab() {
     ? [...modelsByCount].sort((a, b) => (b.released || 0) - (a.released || 0) || b.total - a.total || a.model.localeCompare(b.model))
     : modelsByCount
   ), [modelsByCount, modelSort]);
-  const matrix = useMemo(() => domainMatrix(data, labs), [data, labs]);
+  const matrix = useMemo(() => domainMatrix(domainData, labs), [domainData, labs]);
   const evaluatorRows = useMemo(() => evaluatorStats(data, labs), [data, labs]);
+  const domainRows = useMemo(() => evaluatorStats(domainData, labs), [domainData, labs]);
   const byYear = useMemo(() => evaluatorYears(data), [data]);
   const concentration = useMemo(() => topEvaluatorShare(data), [data]);
   const dates = useMemo(() => datedCoverage(data.models), [data]);
@@ -901,6 +974,9 @@ export default function DataTab() {
   const perModel = useMemo(() => evaluatorsPerModel(data), [data]);
   const years = useMemo(() => yearlyBreakdown(data), [data]);
   const avgByYear = useMemo(() => yearlyEvaluatorsPerModel(perModel, labs), [perModel, labs]);
+  const scoredReleases = useMemo(() => perModel.filter(m => m.eci !== null), [perModel]);
+  const bands = useMemo(() => capabilityBands(perModel), [perModel]);
+  const unscoredCount = data.models.filter(m => m.eci === null).length;
   // Government vs private ignores the evaluator-type filter: the comparison needs both.
   const govPriv = useMemo(
     () => typeComparison(filterData({ labs, types: comparedTypes, scope, unit }), labs),
@@ -912,7 +988,7 @@ export default function DataTab() {
     b.labsServed - a.labsServed || b.total - a.total || a.name.localeCompare(b.name)
   );
 
-  const domainEvaluatorRows = evaluatorRows
+  const domainEvaluatorRows = domainRows
     .filter(r => domainIncludeOther || r.type !== 'other')
     .map(r => ({ ...r, domainCount: Object.keys(r.domains).length }))
     .sort((a, b) => b.domainCount - a.domainCount || b.total - a.total || a.name.localeCompare(b.name));
@@ -979,10 +1055,10 @@ export default function DataTab() {
     tipLines: govPrivSeries.map(s => ({
       color: s.color,
       label: s.label,
-      value: `${row.stats[s.key].evaluated} of ${row.stats[s.key].models} models (${pct(row.stats[s.key].share)})`,
+      value: `${row.stats[s.key].evaluated} of ${row.stats[s.key].models} releases (${pct(row.stats[s.key].share)})`,
     })),
   }));
-  const govPrivDomainRows = testCategories.map((cat, i) => ({
+  const govPrivDomainRows = evalCategories.map(({ cat, i }) => ({
     key: cat.id,
     label: cat.name,
     values: Object.fromEntries(comparedTypes.map(t => [
@@ -991,7 +1067,7 @@ export default function DataTab() {
     tipLines: govPrivSeries.flatMap(s => {
       const d = govPriv[s.key].domains[i];
       return [
-        { color: s.color, label: `${s.label}: models`, value: `${d.modelsCovered} (${pct(d.share)})` },
+        { color: s.color, label: `${s.label}: releases`, value: `${d.modelsCovered} (${pct(d.share)})` },
         { label: `${s.label}: evaluations`, value: `${d.entries} (${pct(d.mix)} of ${s.label.toLowerCase()} evaluations)` },
       ];
     }),
@@ -1012,7 +1088,7 @@ export default function DataTab() {
         Data and Trends
       </h2>
       <p className="dt-intro">
-        Aggregate statistics computed from every model and evaluation listed on the dashboard.
+        Aggregate statistics computed from every release and evaluation listed on the dashboard.
       </p>
 
       {/* Collapsible explainer, same pattern as the dashboard's methodology notes */}
@@ -1047,16 +1123,23 @@ export default function DataTab() {
               <strong>Evaluator types</strong>: The data can be computed using all evaluator types (Private, Government, or Individuals and unnamed) or any partial selection. Several charts below also have toggles to in/exclude individuals and unnamed evaluators.
             </p>
             <p>
-              <strong>Models</strong>: The data can be computed for all models, only <em>frontier</em> models, or only <em>non-frontier</em> models. Models are classified as frontier vs non-frontier primarily based on the{' '}
-              <a href="https://epoch.ai/eci?view=graph&tab=release-date&showFrontierTrend=true" target="_blank" rel="noopener noreferrer">
-                Epoch Capabilities Index frontier trend
-              </a>.
+              <strong>Releases</strong>: A release is one system card (or equivalent), which can cover several models. The data can be computed for all releases or for two overlapping subsets, both based on the{' '}
+              <a href="https://epoch.ai/eci" target="_blank" rel="noopener noreferrer">
+                Epoch Capabilities Index
+              </a>{' '}
+              (ECI, Epoch AI, CC BY 4.0, scores as of {ECI_DATE}).
+            </p>
+            <p>
+              <em>Lab’s top models</em> scored higher on the ECI at release than anything that lab had released before.
+              {' '}<em>Overall frontier</em> releases were within {FRONTIER_GAP} ECI points of the best model from any lab at the time.
+              A release covering several models is classified by its highest-scoring one. Releases without an ECI score are classified by hand.
             </p>
             <p>
               <strong>Count</strong>: The data can be computed using two different metrics. 
-              An <em>engagement</em> is one evaluator working on one model, however many domains it covered.
-              An <em>evaluation</em> is one eval in one domain, counting multiple evals performed by the same evaluator.
-              So, e.g., an evaluator that tested a model in three domains counts as one engagement and three evaluations.
+              An <em>engagement</em> is one evaluator working on one release, however many domains it covered.
+              An <em>evaluation</em> is one test in a given domain.
+              So, e.g., an evaluator that tested a release in three domains counts as one engagement and three evaluations.
+              External Review entries count as neither.
             </p>
           </div>
         </div>
@@ -1080,12 +1163,12 @@ export default function DataTab() {
             </button>
           ))}
         </div>
-        <div className="dt-filter-group" role="group" aria-label="Models">
-          <span className="dt-filter-label">Models</span>
+        <div className="dt-filter-group" role="group" aria-label="Releases">
+          <span className="dt-filter-label">Releases</span>
           <div className="dt-seg">
-            <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All models</button>
-            <button aria-pressed={scope === 'frontier'} onClick={() => setScope('frontier')}>Frontier only</button>
-            <button aria-pressed={scope === 'nonfrontier'} onClick={() => setScope('nonfrontier')}>Non-frontier only</button>
+            <button aria-pressed={scope === 'all'} onClick={() => setScope('all')}>All releases</button>
+            <button aria-pressed={scope === 'labTop'} onClick={() => setScope('labTop')}>Lab’s top models</button>
+            <button aria-pressed={scope === 'overall'} onClick={() => setScope('overall')}>Overall frontier</button>
           </div>
         </div>
         <div className="dt-filter-group" role="group" aria-label="Count">
@@ -1096,18 +1179,6 @@ export default function DataTab() {
           </div>
         </div>
       </div>
-
-      {scope !== 'all' && frontierInfo.classified < frontierInfo.total && (() => {
-        const shown = scope === 'frontier' ? frontierInfo.frontier : frontierInfo.nonFrontier;
-        return (
-          <div className="dt-notice">
-            {frontierInfo.classified} of {frontierInfo.total} selected models are marked frontier or not.
-            Set <code>frontier: true</code> or <code>frontier: false</code> on each model in <code>src/data/labs/</code>.
-            Until then, only the {shown} model{shown === 1 ? '' : 's'} marked{' '}
-            <code>{scope === 'frontier' ? 'true' : 'false'}</code> {shown === 1 ? 'is' : 'are'} shown.
-          </div>
-        );
-      })()}
 
       <nav className="dt-views" role="tablist" aria-label="Data views">
         {views.map(v => (
@@ -1129,13 +1200,13 @@ export default function DataTab() {
           <div className="dt-tiles">
             <div className="dt-tile">
               <div className="dt-tile-label">
-                {scope === 'frontier' ? 'Frontier models tracked' : scope === 'nonfrontier' ? 'Non-frontier models tracked' : 'Models tracked'}
+                {scope === 'labTop' ? 'Top-model releases tracked' : scope === 'overall' ? 'Frontier releases tracked' : 'Releases tracked'}
               </div>
               <div className="dt-tile-value">{summary.models}</div>
               <div className="dt-tile-note">across {labs.length} lab{labs.length === 1 ? '' : 's'}</div>
             </div>
             <div className="dt-tile">
-              <div className="dt-tile-label">Models with any 3P eval</div>
+              <div className="dt-tile-label">Releases with any 3P eval</div>
               <div className="dt-tile-value">{pct(summary.coverage)}</div>
               <div className="dt-tile-note">{summary.modelsWithAny} of {summary.models}</div>
             </div>
@@ -1143,7 +1214,7 @@ export default function DataTab() {
               <div className="dt-tile-label">{u.Noun}</div>
               <div className="dt-tile-value">{summary.count}</div>
               <div className="dt-tile-note">
-                {unit === 'engagements' ? 'evaluator × model pairs' : `across ${summary.engagements} engagements`}
+                {unit === 'engagements' ? 'evaluator × release pairs' : `across ${summary.engagements} engagements`}
               </div>
             </div>
             <div className="dt-tile">
@@ -1175,7 +1246,7 @@ export default function DataTab() {
               table={{
                 columns: [
                   { key: 'name', label: 'Lab' },
-                  { key: 'models', label: 'Models', num: true },
+                  { key: 'models', label: 'Releases', num: true },
                   { key: 'withAny', label: 'With any 3P eval', num: true },
                   { key: 'coverage', label: 'Coverage', num: true },
                   { key: 'engagements', label: 'Engagements', num: true },
@@ -1203,9 +1274,9 @@ export default function DataTab() {
             >
               <div className="dt-grid-4">
                 <div>
-                  <div className="dt-mini-title">Models with any 3P eval</div>
+                  <div className="dt-mini-title">Releases with any 3P eval</div>
                   <LabBars
-                    rows={labBarRows(l => l.coverage, l => [{ label: 'Models with a 3P eval', value: `${l.modelsWithAny} of ${l.models}` }])}
+                    rows={labBarRows(l => l.coverage, l => [{ label: 'Releases with a 3P eval', value: `${l.modelsWithAny} of ${l.models}` }])}
                     format={pct} max={1} onTip={onTip}
                   />
                 </div>
@@ -1214,7 +1285,7 @@ export default function DataTab() {
                   <LabBars
                     rows={labBarRows(l => l.avgPerModel, l => [
                       { label: u.Noun, value: l.count },
-                      { label: 'Models', value: l.models },
+                      { label: 'Releases', value: l.models },
                     ])}
                     format={fmt1} onTip={onTip}
                   />
@@ -1249,21 +1320,21 @@ export default function DataTab() {
 
           {/* Models */}
           <section className="dt-section">
-            <h3 className="dt-section-title">Which models get the most third-party testing?</h3>
+            <h3 className="dt-section-title">Which releases get the most third-party testing?</h3>
             <p className="dt-section-sub">
-              Models ranked by {u.noun} or sorted by release date, broken down by type of evaluator.
+              Releases ranked by {u.noun} or sorted by release date, broken down by type of evaluator.
             </p>
             <ChartCard
-              title="Most-tested models"
+              title="Most-tested releases"
               subtitle={unit === 'engagements'
-                ? 'Number of third-party evaluators per model'
-                : 'Number of third-party evaluations per model'}
+                ? 'Number of third-party evaluators per release'
+                : 'Number of third-party evaluations per release'}
               controls={(
                 <>
                   {byModel.length > TOP_MODELS && (
                     <label className="dt-check">
                       <input type="checkbox" checked={showAllModels} onChange={(e) => setShowAllModels(e.target.checked)} />
-                      Show all {byModel.length} models
+                      Show all {byModel.length} releases
                     </label>
                   )}
                   <div className="dt-seg" role="group" aria-label="Sort">
@@ -1274,7 +1345,7 @@ export default function DataTab() {
               )}
               table={{
                 columns: [
-                  { key: 'model', label: 'Model' },
+                  { key: 'model', label: 'Release' },
                   { key: 'lab', label: 'Lab' },
                   { key: 'date', label: 'Released' },
                   ...typeSeries.map(s => ({ key: s.key, label: s.label, num: true })),
@@ -1294,7 +1365,7 @@ export default function DataTab() {
               <Legend items={typeSeries} square />
               {modelBars.length
                 ? <StackedBars rows={modelBars} series={typeSeries} onTip={onTip} labelWidth={200} />
-                : <div className="dt-empty">No models match the current filters.</div>}
+                : <div className="dt-empty">No releases match the current filters.</div>}
             </ChartCard>
           </section>
         </>
@@ -1412,7 +1483,7 @@ export default function DataTab() {
               />
               {dates.dated < dates.total && (
                 <p className="dt-footnote">
-                  {dates.total - dates.dated} of {dates.total} models have no release date and are left out of the yearly figures.
+                  {dates.total - dates.dated} of {dates.total} releases have no release date and are left out of the yearly figures.
                 </p>
               )}
             </ChartCard>
@@ -1467,7 +1538,7 @@ export default function DataTab() {
                 : <div className="dt-empty">No evaluators match the current filters.</div>}
               {dates.dated < dates.total && (
                 <p className="dt-footnote">
-                  {dates.total - dates.dated} of {dates.total} models have no release date and are left out.
+                  {dates.total - dates.dated} of {dates.total} releases have no release date and are left out.
                 </p>
               )}
             </ChartCard>
@@ -1476,26 +1547,26 @@ export default function DataTab() {
           <section className="dt-section">
             <h3 className="dt-section-title">Government vs private evaluators</h3>
             <p className="dt-section-sub">
-              How many models each kind of evaluator has worked on.
+              How many releases each kind of evaluator has worked on.
               This section always compares both types, whatever the evaluator-type filter is set to.
             </p>
             <ChartCard
-              title="Models evaluated, by evaluator type"
+              title="Releases evaluated, by evaluator type"
               subtitle={typeMetric === 'share'
-                ? 'Share of models with at least one evaluator of each type'
-                : 'Number of models with at least one evaluator of each type'}
+                ? 'Share of releases with at least one evaluator of each type'
+                : 'Number of releases with at least one evaluator of each type'}
               controls={(
                 <div className="dt-seg" role="group" aria-label="Metric">
-                  <button aria-pressed={typeMetric === 'share'} onClick={() => setTypeMetric('share')}>% of models</button>
-                  <button aria-pressed={typeMetric === 'count'} onClick={() => setTypeMetric('count')}>Models</button>
+                  <button aria-pressed={typeMetric === 'share'} onClick={() => setTypeMetric('share')}>% of releases</button>
+                  <button aria-pressed={typeMetric === 'count'} onClick={() => setTypeMetric('count')}>Releases</button>
                 </div>
               )}
               table={{
                 columns: [
                   { key: 'lab', label: 'Lab' },
-                  { key: 'models', label: 'Models', num: true },
+                  { key: 'models', label: 'Releases', num: true },
                   ...govPrivSeries.flatMap(s => [
-                    { key: `${s.key}N`, label: `${s.label}: models`, num: true },
+                    { key: `${s.key}N`, label: `${s.label}: releases`, num: true },
                     { key: `${s.key}P`, label: `${s.label}: %`, num: true },
                     { key: `${s.key}C`, label: `${s.label}: ${u.noun}`, num: true },
                   ]),
@@ -1534,11 +1605,11 @@ export default function DataTab() {
             <ChartCard
               title="Lab × eval domain"
               subtitle={heatMetric === 'share'
-                ? "Share of each lab's models with at least one third-party eval in the domain"
+                ? "Share of each lab's releases with at least one third-party eval in the domain"
                 : 'Number of evaluations in each domain'}
               controls={(
                 <div className="dt-seg" role="group" aria-label="Metric">
-                  <button aria-pressed={heatMetric === 'share'} onClick={() => setHeatMetric('share')}>% of models</button>
+                  <button aria-pressed={heatMetric === 'share'} onClick={() => setHeatMetric('share')}>% of releases</button>
                   <button aria-pressed={heatMetric === 'entries'} onClick={() => setHeatMetric('entries')}>Evaluations</button>
                 </div>
               )}
@@ -1548,15 +1619,16 @@ export default function DataTab() {
                   ...testCategories.map(c => ({ key: c.id, label: c.name, num: true })),
                 ],
                 rows: matrix.map(row => ({
-                  lab: `${row.name} (${row.models} models)`,
+                  lab: `${row.name} (${row.models} releases)`,
                   ...Object.fromEntries(row.cells.map(c => [
                     c.category,
-                    `${c.modelsCovered} models · ${c.entries} evaluations`,
+                    `${c.modelsCovered} releases · ${c.entries} evaluations`,
                   ])),
                 })),
               }}
             >
               <DomainHeatmap matrix={matrix} metric={heatMetric} onTip={onTip} />
+              <p className="dt-footnote">{reviewNote}</p>
             </ChartCard>
           </section>
 
@@ -1598,6 +1670,7 @@ export default function DataTab() {
               {domainEvaluatorRows.length
                 ? <EvaluatorDomainMatrix rows={domainEvaluatorRows} onTip={onTip} />
                 : <div className="dt-empty">No evaluators match the current filters.</div>}
+              <p className="dt-footnote">{reviewNote}</p>
             </ChartCard>
           </section>
 
@@ -1610,11 +1683,11 @@ export default function DataTab() {
             <ChartCard
               title="Domains by evaluator type"
               subtitle={domainMetric === 'share'
-                ? 'Share of all selected models with an eval of each type in the domain'
+                ? 'Share of all selected releases with an eval of each type in the domain'
                 : "Each domain's share of that type's evaluations (each type sums to 100%)"}
               controls={(
                 <div className="dt-seg" role="group" aria-label="Metric">
-                  <button aria-pressed={domainMetric === 'share'} onClick={() => setDomainMetric('share')}>% of models</button>
+                  <button aria-pressed={domainMetric === 'share'} onClick={() => setDomainMetric('share')}>% of releases</button>
                   <button aria-pressed={domainMetric === 'mix'} onClick={() => setDomainMetric('mix')}>Domain mix</button>
                 </div>
               )}
@@ -1622,12 +1695,12 @@ export default function DataTab() {
                 columns: [
                   { key: 'domain', label: 'Domain' },
                   ...govPrivSeries.flatMap(s => [
-                    { key: `${s.key}M`, label: `${s.label}: models`, num: true },
+                    { key: `${s.key}M`, label: `${s.label}: releases`, num: true },
                     { key: `${s.key}E`, label: `${s.label}: evaluations`, num: true },
                     { key: `${s.key}X`, label: `${s.label}: % of evaluations`, num: true },
                   ]),
                 ],
-                rows: testCategories.map((cat, i) => ({
+                rows: evalCategories.map(({ cat, i }) => ({
                   domain: cat.name,
                   ...Object.fromEntries(comparedTypes.flatMap(t => {
                     const d = govPriv[t].domains[i];
@@ -1646,7 +1719,7 @@ export default function DataTab() {
                 series={govPrivSeries}
                 format={pct}
                 onTip={onTip}
-                labelWidth={150}
+                labelWidth={175}
               />
             </ChartCard>
           </section>
@@ -1662,9 +1735,9 @@ export default function DataTab() {
 
           {dates.dated < dates.total && (
             <div className="dt-notice">
-              {dates.dated} of {dates.total} selected models have a release date. Add{' '}
-              <code>released: "YYYY-MM-DD"</code> to each model in <code>src/data/labs/</code> to fill in these charts.
-              Undated models are left out of this section.
+              {dates.dated} of {dates.total} selected releases have a release date. Add{' '}
+              <code>released: "YYYY-MM-DD"</code> to each release in <code>src/data/labs/</code> to fill in these charts.
+              Undated releases are left out of this section.
             </div>
           )}
 
@@ -1718,26 +1791,30 @@ export default function DataTab() {
 
               <ChartCard
                 title={`${u.perModel} over time`}
-                subtitle={`${scope === 'frontier'
-                  ? 'Each dot is one frontier model release.'
-                  : scope === 'nonfrontier'
-                    ? 'Each dot is one non-frontier model release.'
-                    : frontierInfo.classified > 0
-                      ? 'Each dot is one model release. Frontier models (classified primarily using the Epoch Capabilities Index frontier trend) are represented with filled-in dots and joined by a line.'
-                      : 'Each dot is one model release.'} The dashed line is the linear trend across all of the lab’s models shown.`}
+                subtitle={`${scope === 'labTop'
+                  ? 'Each dot is one release that was the lab’s top model.'
+                  : scope === 'overall'
+                    ? 'Each dot is one release at the overall frontier. Filled-in dots, joined by a line, were also the lab’s top model.'
+                    : 'Each dot is one release. Filled-in dots, joined by a line, were the lab’s top model at release.'} The dashed line is the linear trend across all of the lab’s releases shown.`}
                 table={{
                   columns: [
                     { key: 'date', label: 'Released' },
                     { key: 'lab', label: 'Lab' },
-                    { key: 'model', label: 'Model' },
-                    { key: 'frontier', label: 'Frontier' },
+                    { key: 'model', label: 'Release' },
+                    { key: 'labTop', label: 'Lab’s top model' },
+                    { key: 'overall', label: 'Overall frontier' },
+                    { key: 'eci', label: 'ECI', num: true },
+                    { key: 'gap', label: 'Gap to best', num: true },
                     { key: 'count', label: u.count, num: true },
                   ],
                   rows: perModel.map(p => ({
                     date: fmtDate(p.released),
                     lab: labNames[p.labId],
                     model: p.model,
-                    frontier: p.frontier === null ? '–' : p.frontier ? 'Yes' : 'No',
+                    labTop: p.labTop ? 'Yes' : 'No',
+                    overall: p.overallFrontier ? 'Yes' : 'No',
+                    eci: p.eci === null ? '–' : fmt1(p.eci),
+                    gap: p.gap === null ? '–' : fmt1(p.gap),
                     count: p.count,
                   })),
                 }}
@@ -1748,8 +1825,8 @@ export default function DataTab() {
               <ChartCard
                 title={`Average ${u.perModel.toLowerCase()}`}
                 subtitle={avgSplit === 'combined'
-                  ? `Mean number of ${u.perModelLong} per model released that year, all selected labs together. Models with none disclosed count as zero.`
-                  : `Mean number of ${u.perModelLong} per model released that year, by lab. Models with none disclosed count as zero.`}
+                  ? `Mean number of ${u.perModelLong} per release that year, all selected labs together. Releases with none disclosed count as zero.`
+                  : `Mean number of ${u.perModelLong} per release that year, by lab. Releases with none disclosed count as zero.`}
                 controls={(
                   <div className="dt-seg" role="group" aria-label="Grouping">
                     <button aria-pressed={avgSplit === 'combined'} onClick={() => setAvgSplit('combined')}>Combined</button>
@@ -1785,20 +1862,68 @@ export default function DataTab() {
                   tipLines={yr => (avgSplit === 'combined'
                     ? [
                       { label: `Avg. ${u.perModel.toLowerCase()}`, value: fmt1(yr.avg) },
-                      { label: 'Models released', value: yr.models },
+                      { label: 'Releases', value: yr.models },
                     ]
                     : labs.map(l => {
                       const s = yr.byLab[l];
                       return {
                         color: labColor(l),
                         label: labNames[l],
-                        value: s.models ? `${fmt1(s.avg)} (${s.models} model${s.models === 1 ? '' : 's'})` : 'no models',
+                        value: s.models ? `${fmt1(s.avg)} (${s.models} release${s.models === 1 ? '' : 's'})` : 'no releases',
                       };
                     }))}
                 />
               </ChartCard>
             </>
           )}
+        </section>
+      )}
+
+      {view === 'trends' && (
+        <section className="dt-section">
+          <h3 className="dt-section-title">Does testing track capability?</h3>
+          <p className="dt-section-sub">
+            Whether releases closer to the frontier get more third-party testing, using the Epoch Capabilities Index (ECI).
+          </p>
+
+          <ChartCard
+            title={`${u.perModel}, by distance from the frontier`}
+            subtitle={`Each dot is one release. Further left means closer to the best model from any lab at the time. The dashed line marks the ${FRONTIER_GAP}-point cutoff for the overall frontier.`}
+            table={{
+              columns: [
+                { key: 'label', label: 'Position at release' },
+                { key: 'releases', label: 'Releases', num: true },
+                { key: 'tested', label: 'With any 3P eval', num: true },
+                { key: 'share', label: 'Coverage', num: true },
+                { key: 'avg', label: `${u.perModel} (avg)`, num: true },
+              ],
+              rows: bands.map(b => ({
+                label: b.label,
+                releases: b.releases,
+                tested: b.tested,
+                share: b.share === null ? '–' : pct(b.share),
+                avg: b.avg === null ? '–' : fmt1(b.avg),
+              })),
+            }}
+          >
+            <div className="dt-bands">
+              {bands.map(b => (
+                <div key={b.key}>
+                  <div className="dt-mini-title">{b.label}</div>
+                  <div className="dt-band-value">{b.avg === null ? '–' : fmt1(b.avg)}</div>
+                  <div className="dt-tile-note">
+                    {u.noun === 'engagements' ? 'evaluators' : 'evaluations'} per release · {b.tested} of {b.releases} with a 3P eval
+                  </div>
+                </div>
+              ))}
+            </div>
+            <Legend items={labLegend} />
+            <CapabilityScatter data={scoredReleases} countLabel={u.count} onTip={onTip} />
+            <p className="dt-footnote">
+              This shows a correlation in disclosed evals, not a cause. Overlapping dots are nudged sideways.
+              {unscoredCount > 0 && ` ${unscoredCount} release${unscoredCount === 1 ? '' : 's'} without an ECI score ${unscoredCount === 1 ? 'is' : 'are'} left out.`}
+            </p>
+          </ChartCard>
         </section>
       )}
 

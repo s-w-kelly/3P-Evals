@@ -6,14 +6,20 @@
  *   below and add it to labsData
  * - To add a new model: Add a new key to the lab's models object
  *   - released: "YYYY-MM-DD" (used by the Data tab's trend charts; "" if unknown)
- *   - frontier: true if the model pushed the lab's capability frontier at release,
- *     false if not, null if not yet classified
+ *   - eciModels: the release's model names exactly as they appear in eci_scores.csv
+ *     ([] if Epoch hasn't scored it). "Lab's top model" and "Overall frontier" are
+ *     worked out from these in src/eci.js
+ *   - labTop / overallFrontier: optional, set by hand when there is no ECI score
  * - To add a test engagement: Add an entry to the appropriate category array
  * - The "recurring" flag indicates whether this evaluator had prior engagements with the lab
  *   as of this model's release (true = worked together before, false = first engagement)
  * 
  * Each evaluator entry:
  *   { evaluator: "Name", recurring: true/false, source: "URL to model card/report" }
+ *   Optional:
+ *   - scope: what was tested within the category, e.g. "cyber", "bio", "injection"
+ *   - testedOn: which model was tested, for system cards that cover several models.
+ *     "Unspecified" = the source doesn't say. Leave it out if not yet checked.
  */
 
 import { anthropic } from './labs/anthropic';

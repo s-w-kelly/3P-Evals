@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { labsData, testCategories, evaluators, evaluatorOrder, siteConfig, analysisContent } from '../data';
+import { releaseInfo, ECI_DATE } from '../eci';
 import DataTab from './DataTab';
 import './SafetyTestingTracker.css';
 
@@ -175,27 +176,31 @@ export default function SafetyTestingTracker() {
     const rows = [];
 
     // Header row
-    rows.push(['Lab', 'Model', 'Evaluation Domain', 'Evaluators', 'Recurring Evaluators', 'Sources']);
+    rows.push(['Lab', 'Release', 'Released', 'ECI', 'Lab\'s Top Model', 'Overall Frontier', 'Evaluation Domain', 'Evaluators', 'Scope', 'Tested On', 'Recurring Evaluators', 'Sources']);
 
     // Iterate through all labs, all models, all categories
     Object.entries(labsData).forEach(([labId, lab]) => {
       Object.entries(lab.models).forEach(([modelName, modelData]) => {
         testCategories.forEach(category => {
           const tests = modelData[category.id] || [];
+          const info = releaseInfo(labId, modelName);
+          const release = [lab.name, modelName, modelData.released, info.eci ?? '', info.labTop ? 'Yes' : 'No', info.overallFrontier ? 'Yes' : 'No'];
           if (tests.length > 0) {
             rows.push([
-              lab.name,
-              modelName,
+              ...release,
               category.name,
               tests.map(t => t.evaluator).join('; '),
+              tests.some(t => t.scope) ? tests.map(t => t.scope || '-').join('; ') : '',
+              tests.some(t => t.testedOn) ? tests.map(t => t.testedOn || '-').join('; ') : '',
               tests.filter(t => t.recurring).map(t => t.evaluator).join('; ') || '',
               tests.map(t => t.source).join(' | ')
             ]);
           } else {
             rows.push([
-              lab.name,
-              modelName,
+              ...release,
               category.name,
+              '',
+              '',
               '',
               '',
               ''
@@ -209,7 +214,8 @@ export default function SafetyTestingTracker() {
       `"3P Evals Monitor - Complete Data Export"`,
       `"Generated: ${new Date().toLocaleDateString()}"`,
       `"Total Labs: ${Object.keys(labsData).length}"`,
-      `"Total Models: ${Object.values(labsData).reduce((acc, lab) => acc + Object.keys(lab.models).length, 0)}"`,
+      `"ECI: Epoch AI, CC BY 4.0, scores as of ${ECI_DATE}"`,
+      `"Total Releases: ${Object.values(labsData).reduce((acc, lab) => acc + Object.keys(lab.models).length, 0)}"`,
       '',
       ...rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
     ].join('\n');
@@ -272,7 +278,8 @@ export default function SafetyTestingTracker() {
       <div className="stt-lab-name">{name}</div>
       <div className="stt-model-meta">
         {data.released ? fmtReleased(data.released) : 'Release date not listed'}
-        {data.frontier === true && <span className="stt-model-tag">Frontier</span>}
+        {releaseInfo(labId, name).labTop && <span className="stt-model-tag">Lab’s top model</span>}
+        {releaseInfo(labId, name).overallFrontier && <span className="stt-model-tag">Overall frontier</span>}
       </div>
       {data.systemCard && (
         <a className="stt-doc-link" href={data.systemCard} target="_blank" rel="noopener noreferrer">
@@ -322,6 +329,11 @@ export default function SafetyTestingTracker() {
                     {test.evaluator}
                     {test.recurring && (
                       <span className="stt-recurring-dot" title="Recurring engagement" />
+                    )}
+                    {(test.scope || test.testedOn) && (
+                      <span className="stt-entry-detail">
+                        {[test.scope, test.testedOn && (test.testedOn === 'Unspecified' ? 'model not specified' : `on ${test.testedOn}`)].filter(Boolean).join(' · ')}
+                      </span>
                     )}
                   </span>
                   <ExternalIcon size={9} className="stt-entry-icon" />
@@ -495,7 +507,7 @@ export default function SafetyTestingTracker() {
                   </div>
                   <div className="stt-focus-nav">
                     <span className="stt-focus-count">
-                      {focusModels.length} model{focusModels.length === 1 ? '' : 's'}, newest first
+                      {focusModels.length} release{focusModels.length === 1 ? '' : 's'}, newest first
                     </span>
                     <button className="stt-icon-btn stt-arrow-btn" onClick={() => scrollGrid(-1)} disabled={gridEdges.start} aria-label="Newer models">
                       <Chevron size={14} />
@@ -599,7 +611,7 @@ export default function SafetyTestingTracker() {
                 Spencer Kelly
               </a>.
             </div>
-            <div>This website was built using Claude Code but all of the data entry/analysis is done by me, a human.</div>
+            <div>This website was built using Claude Code but all of the data entry/analysis is done and/or confirmed by me, a human.</div>
           </div>
         </footer>
       </div>

@@ -1,54 +1,52 @@
 /**
  * Test categories configuration
- * - id: Must match the keys used in testing objects above
+ * - id: Must match the keys used in data/labs/
  * - name: Display name
  * - description: Brief description shown in the row header
+ * - isEval: false leaves the category out of every evaluation/engagement count
+ *   on the Data tab (it still shows on the dashboard and in the Domains view)
  */
 export const testCategories = [
-    { 
-    id: "autonomous", 
-    name: "Autonomous Risk", 
-    description: "Agentic capabilites, AI R&D, resource acquisition, self-replication" 
+  {
+    id: "biorisk",
+    name: "Chem/Bio",
+    description: "Chemical and biological capabilities and uplift"
   },
-  { 
-    id: "biorisk", 
-    name: "Chem/Biorisk", 
-    description: "Chem/bioengineering, security, weapons capabilites and uplift" 
+  {
+    id: "nuclear",
+    name: "Radiological/Nuclear",
+    description: "Radiological and nuclear capabilities and uplift"
   },
-  { 
-    id: "nuclear", 
-    name: "Radiological/Nuclear", 
-    description: "Radiological and nuclear capabilities and uplift" 
+  {
+    id: "cybersec",
+    name: "Cybersecurity",
+    description: "Cyber/hacking capabilities and uplift"
   },
-  { 
-    id: "cybersec", 
-    name: "Cybersecurity", 
-    description: "Cyber/hacking capabilities and uplift" 
+  {
+    id: "safeguards",
+    name: "Safeguards and Robustness",
+    description: "Jailbreaks, prompt injection, and tests of classifiers and other safeguards, in any domain"
   },
-  { 
-    id: "redteam", 
-    name: "Red Teaming", 
-    description: "General scope, misc categories, domain unspecified" 
+  {
+    id: "autonomous",
+    name: "AI R&D and Autonomy",
+    description: "AI R&D automation, agentic capabilities, resource acquisition, self-replication"
   },
-  { 
-    id: "scheming", 
-    name: "Scheming/Awareness", 
-    description: "Alignment faking, deceptive behavior, eval awareness, sandbagging" 
+  {
+    id: "alignment",
+    name: "Alignment and Control",
+    description: "Scheming, deception, sabotage, loss of control, eval awareness, monitorability"
   },
-  { 
-    id: "modelWelfare", 
-    name: "Model Welfare", 
-    description: "AI consciousness and welfare assessments" 
+  {
+    id: "review",
+    name: "External Review",
+    description: "Advice on or review of risk classification, methodology, and mitigations. Not counted as an evaluation",
+    isEval: false
   },
-  { 
-    id: "method", 
-    name: "Methodology/Risk", 
-    description: "Consultation re responsible scaling policy classification, eval approach and methodology, risk mitigation" 
-  },  
-  { 
-    id: "misc", 
-    name: "Misc Evals", 
-    description: "Catch-all for misc/unspecified evals" 
+  {
+    id: "other",
+    name: "Other",
+    description: "General red teaming, manipulation, model welfare, and unspecified evals"
   },
 ];
 
@@ -104,7 +102,7 @@ export const evaluators = {
  * Evaluators will appear in this order in the Key Evaluators section
  */
 export const evaluatorOrder = {
-  private: ["10a Labs", "ALICE", "Andon Labs", "Apollo Research", "Deloitte", "Dyno Therapeutics", "Eleos", "Epoch AI", "Faculty", "FAR.AI", "Frontier Design", "Gray Swan", "Haize Labs", "Handshake", "Irregular (fka Pattern)", "Meridian Labs", "METR", "Microsoft", "Redwood Research", "Scale", "SecureBio", "Sequitur Research", "Signature Science", "Trajectory Labs", "Vals AI", "Virtue AI"],
+  private: ["10a Labs", "ALICE", "Andon Labs", "Apollo Research", "Deloitte", "Dyno Therapeutics", "Eleos", "Epoch AI", "Faculty", "FAR.AI", "Frontier Design", "Gray Swan", "Haize Labs", "Handshake", "Irregular (fka Pattern)", "Meridian Labs", "METR", "Microsoft", "pattrn.ai", "Redwood Research", "Scale", "SecureBio", "Sequitur Research", "Signature Science", "Trajectory Labs", "Vals AI", "Virtue AI"],
   public: ["NNSA", "UK AISI", "US CAISSI (fka CAISI/AISI)"],
   other: ["Domain experts", "Individual red teamers", "Uplift trial participants", "Unidentified third party"],
 };

@@ -681,6 +681,12 @@
   min-width: 0;
 }
 
+.stt-entry-detail {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
 .stt-entry .stt-recurring-dot {
   margin-left: 6px;
   vertical-align: 2px;
