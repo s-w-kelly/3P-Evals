@@ -1137,9 +1137,9 @@ export default function DataTab() {
             <p>
               <strong>Count</strong>: The data can be computed using two different metrics. 
               An <em>engagement</em> is one evaluator working on one release, however many domains it covered.
-              An <em>evaluation</em> is one test in a given domain.
-              So, e.g., an evaluator that tested a release in three domains counts as one engagement and three evaluations.
-              External Review entries count as neither.
+              An <em>evaluation</em> is one third party’s contribution to one eval in a given domain. Where multiple parties participated in one eval, each of their contributions is entered as a separate “evaluation.”
+              E.g., an evaluator that tested a release in three domains counts as one engagement and three evaluations.
+              However, External Review entries count as neither.
             </p>
           </div>
         </div>
@@ -1401,7 +1401,7 @@ export default function DataTab() {
                     type: evaluatorTypeLabels[r.type],
                     ...r.byLab,
                     total: r.total,
-                    recurring: r.recurring,
+                    recurring: r.recurring ?? '–',
                   })),
                 }}
               >

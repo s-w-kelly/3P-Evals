@@ -29,7 +29,7 @@ export const siteConfig = {
           This dashboard does not include third-party evals measuring pure performance in everyday tasks like language, math, coding, etc. (e.g., Epoch evaluating Grok 4’s math capabilities). However, it does include third-party evals measuring performance for purposes of making a risk classification (e.g., Anthropic’s Responsible Scaling Policy, Google DeepMind’s Frontier Safety Framework, OpenAI’s Preparedness Framework).
         </li>
         <li>
-          <strong>This dashboard does not include evals designed in whole or in part by a third party but executed by the lab.</strong> The third party must have performed or meaningfully facilitated the eval. The one exception is the External Review category (see below), which is tracked separately and not counted as an eval.
+          <strong>This dashboard does not include evals designed in whole or in part by a third party but executed by the lab.</strong> The third party must have performed or meaningfully facilitated the eval. The one exception is the External Review category (see below), which is tracked separately and not counted as an eval. Reviewing model outputs (transcripts, etc.) counts as meaningful facilitation if the reviewer’s judgment helps determine the eval’s result. Merely advising on eval design or thresholds, or reviewing a lab’s conclusions, is External Review.
         </li>
         <li>
           This dashboard does not include crowd workers, or pilot users who only gave general feedback.
@@ -85,7 +85,7 @@ export const siteConfig = {
           Clicking on the party will send you to the source I used to determine this info (i.e., the system card, blog post, or paper discussing that release and evals performed on it).
         </li>
         <li>
-          Dots next to the name of the third party denote a <strong>recurring engagement</strong> (i.e., that party has performed evals for that lab before, as of that release).
+          Dots next to the name of the third party denote a <strong>recurring engagement</strong> (i.e., that party has performed evals for that lab before, as of that release). Not tracked for unnamed individuals or organizations.
         </li>
         <li>
           <strong>Empty cells</strong> mean that (at least based on publicly available sources) a third party did not perform that type of eval for that release. <strong>This does not mean that type of eval was not run at all for that release</strong>, just that, if it was performed, it was not by a third party (or, if a third party did perform it, that was not disclosed publicly).

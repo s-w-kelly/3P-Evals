@@ -12,10 +12,12 @@
  *   - labTop / overallFrontier: optional, set by hand when there is no ECI score
  * - To add a test engagement: Add an entry to the appropriate category array
  * - The "recurring" flag indicates whether this evaluator had prior engagements with the lab
- *   as of this model's release (true = worked together before, false = first engagement)
+ *   as of this model's release (true = worked together before, false = first engagement,
+ *   null = not tracked). Always use null for unnamed parties: Domain experts, Individual red
+ *   teamers, Uplift trial participants, and Unidentified third party
  * 
  * Each evaluator entry:
- *   { evaluator: "Name", recurring: true/false, source: "URL to model card/report" }
+ *   { evaluator: "Name", recurring: true/false/null, source: "URL to model card/report" }
  *   Optional:
  *   - scope: what was tested within the category, e.g. "cyber", "bio", "injection"
  *   - testedOn: which model was tested, for system cards that cover several models.

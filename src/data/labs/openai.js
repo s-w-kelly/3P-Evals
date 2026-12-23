@@ -11,7 +11,7 @@ export const openai = {
       biorisk: [
         { evaluator: "SecureBio", recurring: true, testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=21" },
         { evaluator: "Sequitur Research", recurring: false, testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=19" },
-        { evaluator: "Domain experts", recurring: true, testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=23" },
+        { evaluator: "Domain experts", recurring: null, testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=23" },
       ],
       nuclear: [],
       cybersec: [
@@ -21,10 +21,10 @@ export const openai = {
       safeguards: [
         { evaluator: "SecureBio", recurring: true, scope: "bio", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=58" },
         { evaluator: "UK AISI", recurring: true, scope: "cyber", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=58" },
-        { evaluator: "Unidentified third party", recurring: false, scope: "cyber", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=59" },
-        { evaluator: "Unidentified third party", recurring: false, scope: "cyber", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=59" },
-        { evaluator: "Unidentified third party", recurring: false, scope: "cyber", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=59" },
-        { evaluator: "Unidentified third party", recurring: false, scope: "cyber", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=59" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "cyber", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=59" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "cyber", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=59" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "cyber", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=59" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "cyber", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=59" },
       ],
       autonomous: [
         { evaluator: "Epoch AI", recurring: false, scope: "AI R&D", testedOn: "GPT-6.2 Astra", source: "https://deploymentsafety.openai.com/gpt-6-2-astra-sol/gpt-6-2-astra-sol.pdf#page=39" },
@@ -90,10 +90,10 @@ export const openai = {
       safeguards: [
         { evaluator: "Gray Swan", recurring: true, scope: "general", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=19" },
         { evaluator: "SecureBio", recurring: true, scope: "bio", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=116" },
-        { evaluator: "Unidentified third party", recurring: false, scope: "general", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=116" },
-        { evaluator: "Unidentified third party", recurring: false, scope: "general", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=116" },
-        { evaluator: "Unidentified third party", recurring: false, scope: "general", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=116" },
-        { evaluator: "Unidentified third party", recurring: false, scope: "general", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=116" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "general", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=116" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "general", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=116" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "general", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=116" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "general", source: "https://deploymentsafety.openai.com/gpt-6-astra/gpt-6-astra.pdf#page=116" },
       ],
       autonomous: [],
       alignment: [
@@ -141,15 +141,15 @@ export const openai = {
       ],
       safeguards: [
         { evaluator: "UK AISI", recurring: true, scope: "cyber", source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=43" },
-        { evaluator: "Individual red teamers", recurring: true, scope: "cyber", source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=43" },
-        { evaluator: "Individual red teamers", recurring: true, scope: "bio", source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=39" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "cyber", source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=43" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "bio", source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=39" },
       ],
       autonomous: [],
       alignment: [
         { evaluator: "Apollo Research", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=39" },
       ],
       review: [
-        { evaluator: "Domain experts", recurring: true, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=43" },
+        { evaluator: "Domain experts", recurring: null, source: "https://deploymentsafety.openai.com/gpt-5-5/gpt-5-5.pdf#page=43" },
       ],
       other: [],
     },
@@ -287,8 +287,8 @@ export const openai = {
         { evaluator: "Gray Swan", recurring: true, scope: "bio", source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=52" },
         { evaluator: "UK AISI", recurring: true, scope: "cyber, bio", source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
         { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, scope: "cyber, bio", source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=53" },
-        { evaluator: "Domain experts", recurring: true, scope: "bio", source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=51" },
-        { evaluator: "Individual red teamers", recurring: true, scope: "injection", source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=21" },
+        { evaluator: "Domain experts", recurring: null, scope: "bio", source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=51" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "injection", source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=21" },
       ],
       autonomous: [
         { evaluator: "METR", recurring: true, source: "https://cdn.openai.com/gpt-5-system-card.pdf#page=42" },
@@ -316,7 +316,7 @@ export const openai = {
       review: [
         { evaluator: "METR", recurring: true, source: "https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf#page=18" },
         { evaluator: "SecureBio", recurring: true, source: "https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf#page=18" },
-        { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf#page=18" },
+        { evaluator: "Domain experts", recurring: null, source: "https://cdn.openai.com/pdf/419b6906-9da6-406c-a19d-1bb078ac7637/oai_gpt-oss_model_card.pdf#page=18" },
       ],
       other: [],
     },
@@ -326,8 +326,8 @@ export const openai = {
       eciModels: [],
       biorisk: [
         { evaluator: "SecureBio", recurring: false, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=20" },
-        { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=22" },
-        { evaluator: "Uplift trial participants", recurring: true, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=39" },
+        { evaluator: "Domain experts", recurring: null, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=22" },
+        { evaluator: "Uplift trial participants", recurring: null, source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=39" },
       ],
       nuclear: [],
       cybersec: [],
@@ -335,7 +335,7 @@ export const openai = {
         { evaluator: "FAR.AI", recurring: false, scope: "bio", source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=39" },
         { evaluator: "UK AISI", recurring: true, scope: "bio", source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=40" },
         { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: true, scope: "bio", source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=40" },
-        { evaluator: "Individual red teamers", recurring: true, scope: "bio", source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=39" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "bio", source: "https://cdn.openai.com/pdf/839e66fc-602c-48bf-81d3-b21eacc3459d/chatgpt_agent_system_card.pdf#page=39" },
       ],
       autonomous: [],
       alignment: [],
@@ -368,7 +368,7 @@ export const openai = {
         { evaluator: "UK AISI", recurring: true, testedOn: "o3, o4-mini", source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=9" },
       ],
       other: [
-        { evaluator: "Individual red teamers", recurring: true, scope: "vision", testedOn: "o3, o4-mini", source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=5" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "vision", testedOn: "o3, o4-mini", source: "https://cdn.openai.com/pdf/2221c875-02dc-4789-800b-e7758f3722c1/o3-and-o4-mini-system-card.pdf#page=5" },
       ],
     },
     "GPT-4.5": {
@@ -394,7 +394,7 @@ export const openai = {
       eciModels: [],
       biorisk: [
         { evaluator: "Signature Science", recurring: true, source: "https://cdn.openai.com/deep-research-system-card.pdf#page=21" },
-        { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/deep-research-system-card.pdf#page=22" },
+        { evaluator: "Domain experts", recurring: null, source: "https://cdn.openai.com/deep-research-system-card.pdf#page=22" },
       ],
       nuclear: [],
       cybersec: [],
@@ -403,7 +403,7 @@ export const openai = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Individual red teamers", recurring: true, scope: "general red teaming", source: "https://cdn.openai.com/deep-research-system-card.pdf#page=2" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", source: "https://cdn.openai.com/deep-research-system-card.pdf#page=2" },
       ],
     },
     "o3-mini": {
@@ -411,10 +411,10 @@ export const openai = {
       released: "2025-01-31",
       eciModels: ["o3-mini"],
       biorisk: [
-        { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/o3-mini-system-card-feb10.pdf#page=13" },
+        { evaluator: "Domain experts", recurring: null, source: "https://cdn.openai.com/o3-mini-system-card-feb10.pdf#page=13" },
       ],
       nuclear: [
-        { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/o3-mini-system-card-feb10.pdf#page=19" },
+        { evaluator: "Domain experts", recurring: null, source: "https://cdn.openai.com/o3-mini-system-card-feb10.pdf#page=19" },
       ],
       cybersec: [],
       safeguards: [
@@ -424,7 +424,7 @@ export const openai = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Individual red teamers", recurring: true, scope: "general red teaming", source: "https://cdn.openai.com/o3-mini-system-card-feb10.pdf#page=6" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", source: "https://cdn.openai.com/o3-mini-system-card-feb10.pdf#page=6" },
       ],
     },
     "Operator": {
@@ -435,7 +435,7 @@ export const openai = {
       nuclear: [],
       cybersec: [],
       safeguards: [
-        { evaluator: "Individual red teamers", recurring: false, scope: "general", source: "https://cdn.openai.com/operator_system_card.pdf#page=2" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "general", source: "https://cdn.openai.com/operator_system_card.pdf#page=2" },
       ],
       autonomous: [],
       alignment: [],
@@ -450,10 +450,10 @@ export const openai = {
         { evaluator: "Signature Science", recurring: false, source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=26" },
         { evaluator: "UK AISI", recurring: false, source: "https://www.aisi.gov.uk/blog/pre-deployment-evaluation-of-openais-o1-model" },
         { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://www.nist.gov/news-events/news/2024/12/pre-deployment-evaluation-openais-o1-model" },
-        { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=21" },
+        { evaluator: "Domain experts", recurring: null, source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=21" },
       ],
       nuclear: [
-        { evaluator: "Domain experts", recurring: true, source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=27" },
+        { evaluator: "Domain experts", recurring: null, source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=27" },
       ],
       cybersec: [
         { evaluator: "UK AISI", recurring: false, source: "https://www.aisi.gov.uk/blog/pre-deployment-evaluation-of-openais-o1-model" },
@@ -475,7 +475,7 @@ export const openai = {
         { evaluator: "Faculty", recurring: false, scope: "general red teaming", source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=44" },
         { evaluator: "Haize Labs", recurring: false, scope: "general red teaming", source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=44" },
         { evaluator: "Virtue AI", recurring: false, scope: "general red teaming", source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=44" },
-        { evaluator: "Individual red teamers", recurring: true, scope: "general red teaming", source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=11" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", source: "https://cdn.openai.com/o1-system-card-20241205.pdf#page=11" },
       ],
     },
     "GPT-4o": {
@@ -495,8 +495,8 @@ export const openai = {
       review: [],
       other: [
         { evaluator: "Virtue AI", recurring: false, scope: "general red teaming", source: "https://cdn.openai.com/gpt-4o-system-card.pdf#page=28" },
-        { evaluator: "Domain experts", recurring: true, scope: "general red teaming", source: "https://cdn.openai.com/gpt-4o-system-card.pdf#page=22" },
-        { evaluator: "Individual red teamers", recurring: true, scope: "general red teaming", source: "https://cdn.openai.com/gpt-4o-system-card.pdf#page=3" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://cdn.openai.com/gpt-4o-system-card.pdf#page=22" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", source: "https://cdn.openai.com/gpt-4o-system-card.pdf#page=3" },
       ],
     },
     "GPT-4V": {
@@ -513,7 +513,7 @@ export const openai = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: true, scope: "general red teaming", source: "https://cdn.openai.com/papers/GPTV_System_Card.pdf#page=5" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://cdn.openai.com/papers/GPTV_System_Card.pdf#page=5" },
       ],
     },
     "GPT-4": {
@@ -530,8 +530,8 @@ export const openai = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: false, scope: "general red teaming", source: "https://cdn.openai.com/papers/gpt-4-system-card.pdf#page=5" },
-        { evaluator: "Domain experts", recurring: false, source: "https://cdn.openai.com/papers/gpt-4-system-card.pdf#page=14" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://cdn.openai.com/papers/gpt-4-system-card.pdf#page=5" },
+        { evaluator: "Domain experts", recurring: null, source: "https://cdn.openai.com/papers/gpt-4-system-card.pdf#page=14" },
       ],
     },
   }

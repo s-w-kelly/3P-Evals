@@ -74,7 +74,7 @@ export const allRecords = labIds.flatMap(labId =>
           category: cat.id,
           evaluator,
           type: evaluatorType(evaluator),
-          recurring: !!entry.recurring,
+          recurring: entry.recurring ?? null, // null = not tracked (unnamed parties)
         };
       })
     )
@@ -126,12 +126,12 @@ export function filterData({ labs, types, scope = 'all', unit = 'engagements', i
         released: r.released,
         evaluator: r.evaluator,
         type: r.type,
-        recurring: false,
+        recurring: null,
         categories: new Set(),
       });
     }
     const pair = pairMap.get(key);
-    pair.recurring = pair.recurring || r.recurring;
+    if (r.recurring !== null) pair.recurring = pair.recurring || r.recurring;
     pair.categories.add(r.category);
   });
 
@@ -246,13 +246,13 @@ export function evaluatorStats({ units, records }, labs) {
         total: 0,
         byLab: Object.fromEntries(labs.map(id => [id, 0])),
         domains: {},
-        recurring: 0,
+        recurring: null, // stays null if recurrence isn't tracked for this evaluator
       };
     }
     const row = byName[p.evaluator];
     row.total += 1;
     row.byLab[p.labId] += 1;
-    if (p.recurring) row.recurring += 1;
+    if (p.recurring !== null) row.recurring = (row.recurring ?? 0) + (p.recurring ? 1 : 0);
   });
   records.forEach(r => {
     const row = byName[r.evaluator];

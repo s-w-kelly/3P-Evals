@@ -97,8 +97,8 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: true, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md#evaluations" },
-        { evaluator: "Domain experts", recurring: true, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md#critical-risks" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md#evaluations" },
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md#critical-risks" },
       ],
     },
     "Llama 3.3": {
@@ -113,8 +113,8 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: true, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md#evaluations" },
-        { evaluator: "Domain experts", recurring: true, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md#2-child-safety" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md#evaluations" },
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md#2-child-safety" },
       ],
     },
     "Llama 3.2-Vision": {
@@ -129,8 +129,8 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: true, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md#evaluations" },
-        { evaluator: "Domain experts", recurring: true, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md#critical-risks" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md#evaluations" },
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md#critical-risks" },
       ],
     },
     "Llama 3.2": {
@@ -145,8 +145,8 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: true, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md#evaluations" },
-        { evaluator: "Domain experts", recurring: true, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md#critical-risks" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md#evaluations" },
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md#critical-risks" },
       ],
     },
     "Llama 3.1": {
@@ -161,8 +161,8 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: true, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md#evaluations" },
-        { evaluator: "Domain experts", recurring: true, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md#critical-and-other-risks" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md#evaluations" },
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md#critical-and-other-risks" },
       ],
     },
     "Llama 3": {
@@ -177,7 +177,7 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: true, scope: "general red teaming", source: "https://arxiv.org/pdf/2407.21783#page=48" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2407.21783#page=48" },
       ],
     },
     "Llama 2": {
@@ -192,9 +192,9 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: false, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
-        { evaluator: "Individual red teamers", recurring: false, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
-        { evaluator: "Unidentified third party", recurring: false, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
       ],
     },
     "LLaMA": {

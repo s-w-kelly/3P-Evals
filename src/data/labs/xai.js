@@ -11,7 +11,7 @@ export const xai = {
       biorisk: [],
       nuclear: [],
       cybersec: [
-        { evaluator: "Unidentified third party", recurring: false, source: "https://media.x.ai/v1/website/card4p7-3a96f40b.pdf#page=17" },
+        { evaluator: "Unidentified third party", recurring: null, source: "https://media.x.ai/v1/website/card4p7-3a96f40b.pdf#page=17" },
       ],
       safeguards: [],
       autonomous: [],
@@ -26,7 +26,7 @@ export const xai = {
       biorisk: [],
       nuclear: [],
       cybersec: [
-        { evaluator: "Unidentified third party", recurring: false, source: "https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf#page=29" },
+        { evaluator: "Unidentified third party", recurring: null, source: "https://media.x.ai/v1/website/card-4p6-4cd2dc57.pdf#page=29" },
       ],
       safeguards: [],
       autonomous: [],
@@ -109,7 +109,7 @@ export const xai = {
       nuclear: [],
       cybersec: [
         { evaluator: "UK AISI", recurring: false, source: "https://www.transformernews.ai/p/sam-altman-ai-bubble#:~:text=xAI%20finally%20published%20a%20model%20card%20for%20Grok%204" },
-        { evaluator: "Unidentified third party", recurring: false, source: "https://data.x.ai/2025-08-20-grok-4-model-card.pdf#page=2" },
+        { evaluator: "Unidentified third party", recurring: null, source: "https://data.x.ai/2025-08-20-grok-4-model-card.pdf#page=2" },
       ],
       safeguards: [],
       autonomous: [],
@@ -181,7 +181,7 @@ export const xai = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Individual red teamers", recurring: false, scope: "general red teaming", source: "https://x.ai/news/grok/model-card#:~:text=We%20have%20engaged%20with%20early%20alpha%20testers%20to%20evaluate%20a%20version%20of%20Grok%2D1%20including%20adversarial%20testing%2E" },
+        { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", source: "https://x.ai/news/grok/model-card#:~:text=We%20have%20engaged%20with%20early%20alpha%20testers%20to%20evaluate%20a%20version%20of%20Grok%2D1%20including%20adversarial%20testing%2E" },
       ],
     },
   }
