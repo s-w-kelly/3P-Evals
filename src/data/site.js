@@ -29,7 +29,7 @@ export const siteConfig = {
           This dashboard does not include third-party evals measuring pure performance in everyday tasks like language, math, coding, etc. (e.g., Epoch evaluating Grok 4’s math capabilities). However, it does include third-party evals measuring performance for purposes of making a risk classification (e.g., Anthropic’s Responsible Scaling Policy, Google DeepMind’s Frontier Safety Framework, OpenAI’s Preparedness Framework).
         </li>
         <li>
-          <strong>This dashboard does not include evals designed in whole or in part by a third party but executed by the lab.</strong> The third party must have performed or meaningfully facilitated the eval. The one exception is the External Review category (see below), which is tracked separately and not counted as an eval. Reviewing model outputs (transcripts, etc.) counts as meaningful facilitation if the reviewer’s judgment helps determine the eval’s result. Merely advising on eval design or thresholds, or reviewing a lab’s conclusions, is External Review.
+          <strong>This dashboard does not include evals designed in whole or in part by a third party but executed by the lab.</strong> The third party must have performed or meaningfully facilitated the eval. The one exception is the External Review category (see below), which is tracked separately and not counted as an eval. Reviewing model outputs (transcripts, etc.) counts as meaningful facilitation if the reviewer’s judgment determines the eval’s result. Merely advising on eval design or thresholds, or reviewing a lab’s conclusions, is External Review.
         </li>
         <li>
           This dashboard does not include crowd workers, or pilot users who only gave general feedback.

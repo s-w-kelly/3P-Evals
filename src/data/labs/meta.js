@@ -4,6 +4,78 @@ export const meta = {
   name: "Meta",
   color: "#0081FB",
   models: {
+    "Muse Glimmer 1.5": {
+      systemCard: "https://research.meta.ai/static/muse-glimmer-1-5-evaluation-methodology",
+      released: "2026-12-18",
+      eciModels: ["Muse Glimmer 1.5"],
+      biorisk: [],
+      nuclear: [],
+      cybersec: [],
+      safeguards: [],
+      autonomous: [],
+      alignment: [],
+      review: [],
+      other: [],
+    },
+    "Muse Ember 1.1": {
+      systemCard: "https://research.meta.ai/static/muse-ember-1-1-evaluation-methodology",
+      released: "2026-12-08",
+      eciModels: ["Muse Ember 1.1"],
+      biorisk: [],
+      nuclear: [],
+      cybersec: [],
+      safeguards: [],
+      autonomous: [],
+      alignment: [],
+      review: [],
+      other: [],
+    },
+    "Muse Ember": {
+      systemCard: "https://research.meta.ai/static/muse-ember-evaluation-report",
+      released: "2026-11-09",
+      eciModels: ["Muse Ember"],
+      biorisk: [],
+      nuclear: [],
+      cybersec: [],
+      safeguards: [],
+      autonomous: [],
+      alignment: [],
+      review: [],
+      other: [],
+    },
+    "Muse Spark Open": {
+      systemCard: "https://research.meta.ai/static/muse-spark-open-evaluation-report",
+      released: "2026-10-15",
+      eciModels: ["Muse Spark Open"],
+      biorisk: [],
+      nuclear: [],
+      cybersec: [],
+      safeguards: [
+        { evaluator: "Gray Swan", recurring: true, scope: "injection", source: "https://research.meta.ai/static/muse-spark-open-evaluation-report#page=50" },
+        { evaluator: "Exponential Security Labs", recurring: false, scope: "injection", source: "https://research.meta.ai/static/muse-spark-open-evaluation-report#page=51" },
+        { evaluator: "Scale", recurring: true, scope: "general", source: "https://research.meta.ai/static/muse-spark-open-evaluation-report#page=47" },
+      ],
+      autonomous: [],
+      alignment: [],
+      review: [],
+      other: [],
+    },
+    "Muse Wonder": {
+      systemCard: "https://research.meta.ai/static/muse-wonder-model-card",
+      released: "2026-10-12",
+      eciModels: ["Muse Wonder"],
+      biorisk: [],
+      nuclear: [],
+      cybersec: [],
+      safeguards: [],
+      autonomous: [],
+      alignment: [],
+      review: [
+        { evaluator: "Domain experts", recurring: null, source: "https://research.meta.ai/static/muse-wonder-model-card#page=11" },
+        { evaluator: "Unidentified third party", recurring: null, source: "https://research.meta.ai/static/muse-wonder-model-card#page=11" },
+      ],
+      other: [],
+    },
     "Muse Spark 1.3": {
       systemCard: "https://research.meta.ai/static/muse-spark-1-3-multimodal-evaluation-methodology",
       released: "2026-09-02",
@@ -21,6 +93,8 @@ export const meta = {
       systemCard: "https://huggingface.co/meta-models/Muse-Glimmer-30B",
       released: "2026-08-10",
       eciModels: [],
+      labTop: false, // set by hand: no ECI score
+      overallFrontier: false, // set by hand: no ECI score
       biorisk: [],
       nuclear: [],
       cybersec: [],
@@ -52,11 +126,13 @@ export const meta = {
       cybersec: [],
       safeguards: [
         { evaluator: "Gray Swan", recurring: true, scope: "injection", source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=56" },
-        { evaluator: "Scale", recurring: true, scope: "general", source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=49" },
+        { evaluator: "Scale", recurring: true, scope: "general", source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=50" },
       ],
       autonomous: [],
       alignment: [],
-      review: [],
+      review: [
+        { evaluator: "Domain experts", recurring: null, source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=13" },
+      ],
       other: [],
     },
     "Muse Spark": {
@@ -66,22 +142,24 @@ export const meta = {
       biorisk: [],
       nuclear: [],
       cybersec: [
-        { evaluator: "Irregular (fka Pattern)", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=42" },
+        { evaluator: "Irregular (fka Pattern)", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=43" },
       ],
       safeguards: [
-        { evaluator: "Gray Swan", recurring: false, scope: "injection", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=92" },
-        { evaluator: "Handshake", recurring: false, scope: "general", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=81" },
-        { evaluator: "Scale", recurring: false, scope: "general", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=80" },
+        { evaluator: "Gray Swan", recurring: false, scope: "injection", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=93" },
+        { evaluator: "Handshake", recurring: false, scope: "general", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=82" },
+        { evaluator: "Scale", recurring: false, scope: "general", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=81" },
       ],
       autonomous: [],
       alignment: [
-        { evaluator: "Apollo Research", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=56" },
+        { evaluator: "Apollo Research", recurring: false, scope: "scheming, sandbagging, sabotage, oversight subversion", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=118" },
+        { evaluator: "Scale", recurring: false, scope: "harmful action propensity", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=109" },
       ],
       review: [
-        { evaluator: "Deloitte", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=19" },
-        { evaluator: "Faculty", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=19" },
-        { evaluator: "Frontier Design", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=19" },
-        { evaluator: "SecureBio", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=19" },
+        { evaluator: "Deloitte", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20" },
+        { evaluator: "Faculty", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20" },
+        { evaluator: "Frontier Design", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20" },
+        { evaluator: "SecureBio", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20" },
+        { evaluator: "Domain experts", recurring: null, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=29" },
       ],
       other: [],
     },
@@ -95,11 +173,10 @@ export const meta = {
       safeguards: [],
       autonomous: [],
       alignment: [],
-      review: [],
-      other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md#evaluations" },
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md#critical-risks" },
+      review: [
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md#evaluations" },
       ],
+      other: [],
     },
     "Llama 3.3": {
       systemCard: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md",
@@ -111,11 +188,10 @@ export const meta = {
       safeguards: [],
       autonomous: [],
       alignment: [],
-      review: [],
-      other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md#evaluations" },
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md#2-child-safety" },
+      review: [
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md#evaluations" },
       ],
+      other: [],
     },
     "Llama 3.2-Vision": {
       systemCard: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md",
@@ -127,33 +203,35 @@ export const meta = {
       safeguards: [],
       autonomous: [],
       alignment: [],
-      review: [],
-      other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md#evaluations" },
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md#critical-risks" },
+      review: [
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md#evaluations" },
       ],
+      other: [],
     },
     "Llama 3.2": {
       systemCard: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md",
       released: "2024-09-25",
       eciModels: [],
+      labTop: false, // set by hand: no ECI score
+      overallFrontier: false, // set by hand: no ECI score
       biorisk: [],
       nuclear: [],
       cybersec: [],
       safeguards: [],
       autonomous: [],
       alignment: [],
-      review: [],
-      other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md#evaluations" },
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md#critical-risks" },
+      review: [
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md#evaluations" },
       ],
+      other: [],
     },
     "Llama 3.1": {
       systemCard: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md",
       released: "2024-07-23",
       eciModels: ["Llama 3.1-405B", "Llama 3.1-70B", "Llama 3.1-8B"],
-      biorisk: [],
+      biorisk: [
+        { evaluator: "Domain experts", recurring: null, testedOn: "405B", source: "https://ai.meta.com/blog/meta-llama-3-1-ai-responsibility/#:~:text=carried%20out%20with%20the%20assistance%20of%20external%20experts" },
+      ],
       nuclear: [],
       cybersec: [],
       safeguards: [],
@@ -161,14 +239,34 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md#evaluations" },
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md#critical-and-other-risks" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://ai.meta.com/blog/meta-llama-3-1-ai-responsibility/#:~:text=extensive%20red%20teaming%20with%20both%20external" },
       ],
     },
     "Llama 3": {
-      systemCard: "https://arxiv.org/pdf/2407.21783",
+      systemCard: "https://github.com/meta-llama/llama3/blob/main/MODEL_CARD.md",
       released: "2024-04-18",
       eciModels: ["Llama 3-70B", "Llama 3-8B"],
+      biorisk: [
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama3/blob/main/MODEL_CARD.md#critical-risks" },
+      ],
+      nuclear: [
+        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama3/blob/main/MODEL_CARD.md#critical-risks" },
+      ],
+      cybersec: [],
+      safeguards: [],
+      autonomous: [],
+      alignment: [],
+      review: [],
+      other: [
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://ai.meta.com/blog/meta-llama-3-meta-ai-responsibility/#:~:text=extensive%20red%20teaming%20exercises%20with%20external" },
+      ],
+    },
+      "Code Llama": {
+      systemCard: "https://arxiv.org/pdf/2308.12950",
+      released: "2023-08-24",
+      eciModels: [],
+      labTop: false, // set by hand: no ECI score
+      overallFrontier: false, // set by hand: no ECI score
       biorisk: [],
       nuclear: [],
       cybersec: [],
@@ -176,9 +274,7 @@ export const meta = {
       autonomous: [],
       alignment: [],
       review: [],
-      other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2407.21783#page=48" },
-      ],
+      other: [],
     },
     "Llama 2": {
       systemCard: "https://arxiv.org/pdf/2307.09288",
@@ -194,7 +290,6 @@ export const meta = {
       other: [
         { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
         { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
-        { evaluator: "Unidentified third party", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
       ],
     },
     "LLaMA": {

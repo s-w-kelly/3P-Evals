@@ -67,6 +67,7 @@ export const evaluators = {
   "Dyno Therapeutics": { color: "#7691d2", type: "private" },
   "Eleos": { color: "#4a5cb8", type: "private" },
   "Epoch AI": { color: "#70efd1", type: "private" },
+  "Exponential Security Labs": { color: "#000000", type: "private" },
   "Faculty": { color: "#5a6b4d", type: "private" },
   "FAR.AI": { color: "#4a5560", type: "private" },
   "Frontier Design": { color: "#21c4c4", type: "private" },
@@ -79,7 +80,7 @@ export const evaluators = {
   "Microsoft": { color: "#b83a10", type: "private" },
   "pattrn.ai": { color: "#3978f2", type: "private" },
   "Redwood Research": { color: "#1a7d5c", type: "private" },
-  "Scale": { color: "#000000", type: "private" },
+  "Scale": { color: "#b4a3ff", type: "private" },
   "SecureBio": { color: "#0078a0", type: "private" },
   "Sequitur Research": { color: "#8b7ff0", type: "private" },
   "Signature Science": { color: "#005520", type: "private" },
@@ -102,7 +103,7 @@ export const evaluators = {
  * Evaluators will appear in this order in the Key Evaluators section
  */
 export const evaluatorOrder = {
-  private: ["10a Labs", "ALICE", "Andon Labs", "Apollo Research", "Deloitte", "Dyno Therapeutics", "Eleos", "Epoch AI", "Faculty", "FAR.AI", "Frontier Design", "Gray Swan", "Haize Labs", "Handshake", "Irregular (fka Pattern)", "Meridian Labs", "METR", "Microsoft", "pattrn.ai", "Redwood Research", "Scale", "SecureBio", "Sequitur Research", "Signature Science", "Trajectory Labs", "Vals AI", "Virtue AI"],
+  private: ["10a Labs", "ALICE", "Andon Labs", "Apollo Research", "Deloitte", "Dyno Therapeutics", "Eleos", "Epoch AI", "Exponential Security Labs", "Faculty", "FAR.AI", "Frontier Design", "Gray Swan", "Haize Labs", "Handshake", "Irregular (fka Pattern)", "Meridian Labs", "METR", "Microsoft", "pattrn.ai", "Redwood Research", "Scale", "SecureBio", "Sequitur Research", "Signature Science", "Trajectory Labs", "Vals AI", "Virtue AI"],
   public: ["NNSA", "UK AISI", "US CAISSI (fka CAISI/AISI)"],
   other: ["Domain experts", "Individual red teamers", "Uplift trial participants", "Unidentified third party"],
 };
