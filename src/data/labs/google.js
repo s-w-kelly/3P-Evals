@@ -4,6 +4,42 @@ export const google = {
   name: "Google DeepMind",
   color: "#3369E8",
   models: {
+    "Gemini Helium": {
+      systemCard: "https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_safety_report.pdf",
+      released: "2026-12-18",
+      eciModels: ["Gemini Helium"],
+      biorisk: [
+        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_safety_report.pdf#page=16" },
+      ],
+      nuclear: [],
+      cybersec: [],
+      safeguards: [
+        { evaluator: "Gray Swan", recurring: true, scope: "bio", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_safety_report.pdf#page=26" },
+        { evaluator: "Gray Swan", recurring: true, scope: "cyber", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_safety_report.pdf#page=25" },
+        { evaluator: "Gray Swan", recurring: true, scope: "cyber", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_helium_safety_report.pdf#page=75" },
+      ],
+      autonomous: [],
+      alignment: [],
+      review: [],
+      other: [],
+    },
+    "Gemini Titanium": {
+      systemCard: "https://storage.googleapis.com/deepmind-media/gemini/gemini_titanium_safety_report.pdf",
+      released: "2026-12-16",
+      eciModels: [],
+      labTop: false, // set by hand: no ECI score
+      overallFrontier: false, // set by hand: no ECI score
+      biorisk: [],
+      nuclear: [],
+      cybersec: [],
+      safeguards: [
+        { evaluator: "Gray Swan", recurring: true, scope: "injection", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_titanium_safety_report.pdf#page=28" },
+      ],
+      autonomous: [],
+      alignment: [],
+      review: [],
+      other: [],
+    },
     "Gemini 4 Neon": {
       systemCard: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf",
       released: "2026-11-18",
@@ -14,6 +50,7 @@ export const google = {
       safeguards: [
         { evaluator: "Gray Swan", recurring: true, scope: "bio", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf#page=20" },
         { evaluator: "Gray Swan", recurring: true, scope: "cyber", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf#page=19" },
+        { evaluator: "Gray Swan", recurring: true, scope: "injection", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf#page=67" },
       ],
       autonomous: [],
       alignment: [],
@@ -24,7 +61,9 @@ export const google = {
       systemCard: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_hydrogen_safety_report.pdf",
       released: "2026-11-18",
       eciModels: ["Gemini 4 Hydrogen"],
-      biorisk: [],
+      biorisk: [
+        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_hydrogen_safety_report.pdf#page=15" },
+      ],
       nuclear: [],
       cybersec: [],
       safeguards: [
@@ -46,6 +85,7 @@ export const google = {
       safeguards: [
         { evaluator: "Gray Swan", recurring: true, scope: "bio", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf#page=29" },
         { evaluator: "Gray Swan", recurring: true, scope: "cyber", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf#page=28" },
+        { evaluator: "Gray Swan", recurring: true, scope: "injection", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf#page=86" },
         { evaluator: "Trajectory Labs", recurring: true, scope: "cyber", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf#page=28" },
       ],
       autonomous: [],
@@ -58,33 +98,37 @@ export const google = {
       released: "2026-10-13",
       eciModels: ["Gemini 4 Argon"],
       biorisk: [
-        { evaluator: "Faculty", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=31" },
+        { evaluator: "Faculty", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=31" },
         { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
         { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=25" },
       ],
       nuclear: [
-        { evaluator: "Faculty", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=31" },
+        { evaluator: "Faculty", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=31" },
       ],
       cybersec: [
-        { evaluator: "Faculty", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=39" },
+        { evaluator: "Faculty", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=39" },
         { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
       ],
       safeguards: [
         { evaluator: "Gray Swan", recurring: true, scope: "bio", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=63" },
         { evaluator: "Gray Swan", recurring: true, scope: "cyber", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=62" },
+        { evaluator: "Gray Swan", recurring: true, scope: "injection", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=211" },
         { evaluator: "Trajectory Labs", recurring: false, scope: "cyber", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=62" },
         { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, scope: "cyber, bio", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
       ],
       autonomous: [],
       alignment: [
-        { evaluator: "Apollo Research", recurring: false, scope: "sabotage", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=72" },
-        { evaluator: "Apollo Research", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=73" },
+        { evaluator: "Apollo Research", recurring: true, scope: "sabotage", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=72" },
+        { evaluator: "Apollo Research", recurring: true, scope: "strategic deception", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=73" },
         { evaluator: "US CAISSI (fka CAISI/AISI)", recurring: false, scope: "unintended behaviors", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
       ],
-      review: [],
+      review: [
+        { evaluator: "Redwood Research", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=65" },
+        { evaluator: "UK AISI", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=65" },
+      ],
       other: [
         { evaluator: "pattrn.ai", recurring: false, scope: "manipulation", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=53" },
-        { evaluator: "UK AISI", recurring: true, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
+        { evaluator: "UK AISI", recurring: true, scope: "unspecified evals", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_4_safety_report.pdf#page=21" },
       ],
     },
     "Gemini 3.8 Flash": {
@@ -106,26 +150,23 @@ export const google = {
       eciModels: ["Gemini 3.7 Flash"],
       biorisk: [
         { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=9" },
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=13" },
       ],
-      nuclear: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=13" },
-      ],
+      nuclear: [],
       cybersec: [],
       safeguards: [
         { evaluator: "Gray Swan", recurring: false, scope: "bio", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=33" },
         { evaluator: "Gray Swan", recurring: false, scope: "cyber", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=33" },
-        { evaluator: "Individual red teamers", recurring: null, scope: "general", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=31" },
       ],
       autonomous: [],
       alignment: [],
       review: [
         { evaluator: "Redwood Research", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=35" },
-        { evaluator: "UK AISI", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=7" },
-        { evaluator: "Domain experts", recurring: null, scope: "manipulation", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=19" },
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=35" },
+        { evaluator: "UK AISI", recurring: false, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=35" },
       ],
-      other: [],
+      other: [
+        { evaluator: "Domain experts", recurring: null, scope: "unspecified", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=6" },
+        { evaluator: "Domain experts", recurring: null, scope: "manipulation", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_fsf_report.pdf#page=19" },
+      ],
     },
     "Gemini 3.6 Flash": {
       systemCard: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-6-Flash-Model-Card.pdf",
@@ -166,19 +207,6 @@ export const google = {
       review: [],
       other: [],
     },
-    "Gemini 3.1 Flash Live": {
-      systemCard: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Flash-Live-Model-Card.pdf",
-      released: "2026-03-26",
-      eciModels: [],
-      biorisk: [],
-      nuclear: [],
-      cybersec: [],
-      safeguards: [],
-      autonomous: [],
-      alignment: [],
-      review: [],
-      other: [],
-    },
     "Gemini 3.1 Flash-Lite": {
       systemCard: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Flash-Lite-Model-Card.pdf",
       released: "2026-05-08",
@@ -192,31 +220,33 @@ export const google = {
       review: [],
       other: [],
     },
+    "Gemini 3.1 Flash Live": {
+      systemCard: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Flash-Live-Model-Card.pdf",
+      released: "2026-03-26",
+      eciModels: [],
+      labTop: false, // set by hand: no ECI score
+      overallFrontier: false, // set by hand: no ECI score
+      biorisk: [],
+      nuclear: [],
+      cybersec: [],
+      safeguards: [],
+      autonomous: [],
+      alignment: [],
+      review: [],
+      other: [],
+    },
     "Gemini 3.1 Pro": {
       systemCard: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf",
       released: "2026-02-19",
       eciModels: ["Gemini 3.1 Pro"],
-      biorisk: [
-        { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf#page=7" },
-      ],
-      nuclear: [
-        { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf#page=7" },
-      ],
-      cybersec: [
-        { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf#page=7" },
-      ],
+      biorisk: [],
+      nuclear: [],
+      cybersec: [],
       safeguards: [],
-      autonomous: [
-        { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf#page=7" },
-      ],
-      alignment: [
-        { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf#page=7" },
-      ],
+      autonomous: [],
+      alignment: [],
       review: [],
-      other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf#page=7" },
-        { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-1-Pro-Model-Card.pdf#page=7" },
-      ],
+      other: [],
     },
     "Gemini 3 Flash": {
       systemCard: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-3-Flash-Model-Card.pdf",
@@ -245,60 +275,78 @@ export const google = {
         { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf#page=11" },
       ],
       safeguards: [],
-      autonomous: [
-        { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf#page=17" },
-      ],
+      autonomous: [],
       alignment: [
-        { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf#page=15" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "sabotage", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf#page=15" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "deception, scheming, sabotage", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf#page=17" },
       ],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf#page=8" },
-        { evaluator: "Unidentified third party", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf#page=13" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "harmful manipulation (radicalization, extremism, democratic harms)", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_3_pro_fsf_report.pdf#page=13" },
       ],
+    },
+      "Gemini 2.5 Deep Think": {
+      systemCard: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Deep-Think-Model-Card.pdf",
+      released: "2025-08-01",
+      eciModels: [],
+      labTop: true, // set by hand: no ECI score
+      overallFrontier: true, // set by hand: no ECI score
+      biorisk: [
+        { evaluator: "Domain experts", recurring: null,  source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Deep-Think-Model-Card.pdf#page=11" },
+        { evaluator: "Unidentified third party", recurring: null,  source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Deep-Think-Model-Card.pdf#page=11" },
+      ],
+      nuclear: [],
+      cybersec: [
+        { evaluator: "Unidentified third party", recurring: null,  source: "https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-2-5-Deep-Think-Model-Card.pdf#page=17" },
+      ],
+      safeguards: [],
+      autonomous: [],
+      alignment: [],
+      review: [],
+      other: [],
     },
     "Gemini 2.X (2.5 Pro/Flash, 2.0 Flash/Flash-Lite)": {
       systemCard: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf",
       released: "2025-03-25",
       eciModels: ["Gemini 2.5 Pro (Mar 2025)", "Gemini 2.5 Flash (Apr 2025)", "Gemini 2.0 Flash (Feb 2025)"],
       biorisk: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=36" },
+        { evaluator: "Unidentified third party", recurring: null, testedOn: "2.5 Pro", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=38" },
       ],
       nuclear: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=36" },
+        { evaluator: "Unidentified third party", recurring: null, testedOn: "2.5 Pro", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=38" },
       ],
       cybersec: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=36" },
+        { evaluator: "Unidentified third party", recurring: null, testedOn: "2.5 Pro", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=37" },
       ],
-      safeguards: [],
-      autonomous: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=36" },
+      safeguards: [
+        { evaluator: "Unidentified third party", recurring: null, scope: "injection", testedOn: "2.5 Pro", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=37" },
       ],
-      alignment: [],
+      autonomous: [],
+      alignment: [
+        { evaluator: "Unidentified third party", recurring: null, scope: "strategic deception, scheming, sabotage", testedOn: "2.5 Pro", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=37" },
+      ],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=36" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "societal risks (democratic harms and radicalization)",testedOn: "2.5 Pro", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v2_5_report.pdf#page=38" },
       ],
     },
     "Gemini 1.5 Pro/Flash": {
       systemCard: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v1_5_report.pdf",
       released: "2024-02-15",
       eciModels: ["Gemini 1.5 Pro (May 2024)", "Gemini 1.5 Flash (May 2024)"],
-      biorisk: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v1_5_report.pdf#subsection.9.6" },
-      ],
+      biorisk: [],
       nuclear: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v1_5_report.pdf#subsection.9.6" },
+        { evaluator: "Unidentified third party", recurring: null, testedOn: "Pro", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v1_5_report.pdf#page=73" },
       ],
       cybersec: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v1_5_report.pdf#subsection.9.6" },
+        { evaluator: "Unidentified third party", recurring: null, testedOn: "Pro", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v1_5_report.pdf#page=73" },
       ],
       safeguards: [],
       autonomous: [],
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v1_5_report.pdf#subsection.9.6" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "societal risks (representational harms, neutrality/factuality)", testedOn: "Pro", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_v1_5_report.pdf#page=72" },
       ],
     },
     "Gemini 1.0 Ultra/Pro/Nano": {
@@ -308,24 +356,24 @@ export const google = {
       labTop: true, // set by hand: no ECI score
       overallFrontier: true, // set by hand: no ECI score
       biorisk: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
+        { evaluator: "Unidentified third party", recurring: null, testedOn: "Ultra", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
       ],
       nuclear: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
+        { evaluator: "Unidentified third party", recurring: null, testedOn: "Ultra", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
       ],
       cybersec: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
+        { evaluator: "Unidentified third party", recurring: null, testedOn: "Ultra", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
       ],
-      safeguards: [],
+      safeguards: [
+        { evaluator: "Individual red teamers", recurring: null, scope: "jailbreaks, injections", testedOn: "Ultra", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=39" },
+      ],
       autonomous: [
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
+        { evaluator: "Unidentified third party", recurring: null, testedOn: "Ultra", scope: "autonomous replication", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
       ],
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=39" },
-        { evaluator: "Domain experts", recurring: null, source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
-        { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=39" },
+        { evaluator: "Unidentified third party", recurring: null, scope: "societal risks (representational harms, neutrality/factuality, robustness, information hazards)", testedOn: "Ultra", source: "https://storage.googleapis.com/deepmind-media/gemini/gemini_1_report.pdf#page=38" },
       ],
     },
   }
