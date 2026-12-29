@@ -1,11 +1,9 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { labsData, testCategories, evaluators, evaluatorOrder, siteConfig, analysisContent } from '../data';
+import { labsData, testCategories, evaluatorOrder, siteConfig, analysisContent } from '../data';
 import { releaseInfo, ECI_DATE } from '../eci';
 import DataTab from './DataTab';
+import { DataCell, DetailPanel, ReleaseLinks, InferredIcon, getEvaluatorColor, basisOf } from './EntryGrid';
 import './SafetyTestingTracker.css';
-
-// Evaluator accent colors live in data/taxonomy.js (evaluators registry)
-const getEvaluatorColor = (name) => evaluators[name]?.color || "#505050";
 
 // Lab colors are CSS variables (--lab-<id>) in index.css; fall back to the color in data/labs/
 const getLabColor = (labId, lab) => `var(--lab-${labId}, ${lab.color})`;
@@ -41,13 +39,6 @@ const categoryLabels = {
   public: "Government Agencies",
   other: "Other",
 };
-
-const ExternalIcon = ({ size = 10, className }) => (
-  <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <line x1="7" y1="17" x2="17" y2="7" />
-    <polyline points="8 7 17 7 17 16" />
-  </svg>
-);
 
 const Chevron = ({ size = 10 }) => (
   <svg className="stt-chevron" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -91,6 +82,13 @@ export default function SafetyTestingTracker() {
   const [gridView, setGridView] = useState(() => (focusLabFromHash() ? 'focus' : 'compare'));
   const [focusLab, setFocusLab] = useState(() => focusLabFromHash() || Object.keys(labsData)[0]);
   const gridScrollRef = useRef(null);
+  // The entry or release note whose detail panel is open (see EntryGrid.jsx)
+  const [panel, setPanel] = useState(null);
+  const openPanel = useCallback((item) => setPanel(prev => (prev?.key === item.key ? null : item)), []);
+  const closePanel = useCallback((returnFocus) => {
+    if (returnFocus) panel?.anchor.focus({ preventScroll: true });
+    setPanel(null);
+  }, [panel]);
   const [gridEdges, setGridEdges] = useState({ start: true, end: true });
   const [notesOpen, setNotesOpen] = useState(false);
   const notesRef = useRef(null);
@@ -176,7 +174,7 @@ export default function SafetyTestingTracker() {
     const rows = [];
 
     // Header row
-    rows.push(['Lab', 'Release', 'Released', 'ECI', 'Lab\'s Top Model', 'Overall Frontier', 'Evaluation Domain', 'Evaluators', 'Scope', 'Tested On', 'Recurring Evaluators', 'Sources']);
+    rows.push(['Lab', 'Release', 'Released', 'ECI', 'Lab\'s Top Model', 'Overall Frontier', 'Evaluation Domain', 'Evaluators', 'Scope', 'Tested On', 'Recurring Evaluators', 'Sources', 'Basis', 'Notes', 'Release Note']);
 
     // Iterate through all labs, all models, all categories
     Object.entries(labsData).forEach(([labId, lab]) => {
@@ -193,7 +191,10 @@ export default function SafetyTestingTracker() {
               tests.some(t => t.scope) ? tests.map(t => t.scope || '-').join('; ') : '',
               tests.some(t => t.testedOn) ? tests.map(t => t.testedOn || '-').join('; ') : '',
               tests.filter(t => t.recurring).map(t => t.evaluator).join('; ') || '',
-              tests.map(t => t.source).join(' | ')
+              tests.map(t => t.source).join(' | '),
+              tests.map(t => basisOf(t).name).join('; '),
+              tests.some(t => t.note) ? tests.map(t => t.note || '-').join(' | ') : '',
+              modelData.releaseNote || ''
             ]);
           } else {
             rows.push([
@@ -203,7 +204,10 @@ export default function SafetyTestingTracker() {
               '',
               '',
               '',
-              ''
+              '',
+              '',
+              '',
+              modelData.releaseNote || ''
             ]);
           }
         });
@@ -247,10 +251,12 @@ export default function SafetyTestingTracker() {
   };
 
   // Lab column header
-  const LabHeaderCell = ({ labId, lab }) => {
+  // (These two are called as functions, not rendered as components, so opening a panel
+  // doesn't remount them and lose keyboard focus.)
+  const labHeaderCell = ({ labId, lab }) => {
     const modelData = lab.models[selectedModels[labId]] || {};
     return (
-      <div className="stt-lab-head" style={{ '--lab': getLabColor(labId, lab) }}>
+      <div key={labId} className="stt-lab-head" style={{ '--lab': getLabColor(labId, lab) }}>
         <div className="stt-lab-name">{lab.name}</div>
         <select
           className="stt-select"
@@ -262,31 +268,21 @@ export default function SafetyTestingTracker() {
             <option key={model} value={model}>{model}</option>
           ))}
         </select>
-        {modelData.systemCard && (
-          <a className="stt-doc-link" href={modelData.systemCard} target="_blank" rel="noopener noreferrer">
-            Documentation
-            <ExternalIcon size={9} />
-          </a>
-        )}
+        <ReleaseLinks release={selectedModels[labId]} data={modelData} openKey={panel?.key} onOpen={openPanel} />
       </div>
     );
   };
 
   // Model column header (lab focus view)
-  const ModelHeaderCell = ({ labId, lab, name, data }) => (
-    <div className="stt-lab-head stt-model-head" style={{ '--lab': getLabColor(labId, lab) }}>
+  const modelHeaderCell = ({ labId, lab, name, data }) => (
+    <div key={name} className="stt-lab-head stt-model-head" style={{ '--lab': getLabColor(labId, lab) }}>
       <div className="stt-lab-name">{name}</div>
       <div className="stt-model-meta">
         {data.released ? fmtReleased(data.released) : 'Release date not listed'}
         {releaseInfo(labId, name).labTop && <span className="stt-model-tag">Lab’s top model</span>}
         {releaseInfo(labId, name).overallFrontier && <span className="stt-model-tag">Overall frontier</span>}
       </div>
-      {data.systemCard && (
-        <a className="stt-doc-link" href={data.systemCard} target="_blank" rel="noopener noreferrer">
-          Documentation
-          <ExternalIcon size={9} />
-        </a>
-      )}
+      <ReleaseLinks release={name} data={data} openKey={panel?.key} onOpen={openPanel} />
     </div>
   );
 
@@ -297,54 +293,6 @@ export default function SafetyTestingTracker() {
       <div className="stt-cat-desc">{category.description}</div>
     </div>
   );
-
-  // Data cell: one entry per evaluator, linking to its source
-  const DataCell = ({ tests = [] }) => {
-    if (tests.length === 0) {
-      return (
-        <div className="stt-cell is-empty">
-          <span className="stt-cell-empty">No engagement</span>
-        </div>
-      );
-    }
-
-    return (
-      <div className="stt-cell">
-        <ul className="stt-entries">
-          {tests.map((test, idx) => {
-            const state = highlightedEvaluator === null
-              ? ''
-              : highlightedEvaluator === test.evaluator ? ' is-match' : ' is-dim';
-            return (
-              <li key={idx}>
-                <a
-                  className={`stt-entry${state}`}
-                  href={test.source}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ '--ev': getEvaluatorColor(test.evaluator) }}
-                >
-                  <span className="stt-swatch" aria-hidden="true" />
-                  <span className="stt-entry-name">
-                    {test.evaluator}
-                    {test.recurring && (
-                      <span className="stt-recurring-dot" title="Recurring engagement" />
-                    )}
-                    {(test.scope || test.testedOn) && (
-                      <span className="stt-entry-detail">
-                        {[test.scope, test.testedOn && (test.testedOn === 'Unspecified' ? 'model not specified' : `on ${test.testedOn}`)].filter(Boolean).join(' · ')}
-                      </span>
-                    )}
-                  </span>
-                  <ExternalIcon size={9} className="stt-entry-icon" />
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    );
-  };
 
   return (
     <div className="stt">
@@ -484,7 +432,7 @@ export default function SafetyTestingTracker() {
                 </div>
                 <ul className="stt-legend">
                   <li><span className="stt-recurring-dot" />Recurring engagement</li>
-                  <li><ExternalIcon size={10} />Source link</li>
+                  <li><InferredIcon />Inferred, not directly stated</li>
                   <li><span className="stt-empty-swatch" />No third-party engagement found</li>
                 </ul>
               </div>
@@ -519,6 +467,8 @@ export default function SafetyTestingTracker() {
                 </div>
               )}
 
+              <p className="stt-grid-hint no-print">Select an entry for its scope, basis, notes, and source.</p>
+
               {/* Main Data Grid */}
               <section className="stt-grid-wrap">
                 <div
@@ -531,7 +481,7 @@ export default function SafetyTestingTracker() {
                       {/* Header Row */}
                       <div className="stt-grid-corner">Eval Domain</div>
                       {labEntries.map(([labId, lab]) => (
-                        <LabHeaderCell key={labId} labId={labId} lab={lab} />
+                        labHeaderCell({ labId, lab })
                       ))}
 
                       {/* Data Rows */}
@@ -539,7 +489,15 @@ export default function SafetyTestingTracker() {
                         <React.Fragment key={category.id}>
                           <CategoryLabel category={category} />
                           {labEntries.map(([labId]) => (
-                            <DataCell key={labId} tests={labsData[labId].models[selectedModels[labId]]?.[category.id]} />
+                            <DataCell
+                              key={labId}
+                              tests={labsData[labId].models[selectedModels[labId]]?.[category.id]}
+                              release={selectedModels[labId]}
+                              category={category}
+                              highlighted={highlightedEvaluator}
+                              openKey={panel?.key}
+                              onOpen={openPanel}
+                            />
                           ))}
                         </React.Fragment>
                       ))}
@@ -552,14 +510,22 @@ export default function SafetyTestingTracker() {
                     >
                       <div className="stt-grid-corner">Eval Domain</div>
                       {focusModels.map(m => (
-                        <ModelHeaderCell key={m.name} labId={focusLab} lab={labsData[focusLab]} name={m.name} data={m.data} />
+                        modelHeaderCell({ labId: focusLab, lab: labsData[focusLab], name: m.name, data: m.data })
                       ))}
 
                       {testCategories.map(category => (
                         <React.Fragment key={category.id}>
                           <CategoryLabel category={category} />
                           {focusModels.map(m => (
-                            <DataCell key={m.name} tests={m.data[category.id]} />
+                            <DataCell
+                              key={m.name}
+                              tests={m.data[category.id]}
+                              release={m.name}
+                              category={category}
+                              highlighted={highlightedEvaluator}
+                              openKey={panel?.key}
+                              onOpen={openPanel}
+                            />
                           ))}
                         </React.Fragment>
                       ))}
@@ -591,6 +557,8 @@ export default function SafetyTestingTracker() {
           {/* Data Tab Content */}
           {activeTab === 'data' && <DataTab />}
         </main>
+
+        {panel && <DetailPanel item={panel} onClose={closePanel} />}
 
         {/* Footer */}
         <footer className="stt-footer">

@@ -7,6 +7,7 @@ export const meta = {
     "Muse Glimmer 1.5": {
       systemCard: "https://research.meta.ai/static/muse-glimmer-1-5-evaluation-methodology",
       released: "2026-12-18",
+      releaseNote: "No evals are listed. The linked document does not mention any third-party safety testing.",
       eciModels: ["Muse Glimmer 1.5"],
       biorisk: [],
       nuclear: [],
@@ -20,6 +21,7 @@ export const meta = {
     "Muse Ember 1.1": {
       systemCard: "https://research.meta.ai/static/muse-ember-1-1-evaluation-methodology",
       released: "2026-12-08",
+      releaseNote: "No evals are listed. The linked document does not mention any third-party safety testing.",
       eciModels: ["Muse Ember 1.1"],
       biorisk: [],
       nuclear: [],
@@ -33,6 +35,7 @@ export const meta = {
     "Muse Ember": {
       systemCard: "https://research.meta.ai/static/muse-ember-evaluation-report",
       released: "2026-11-09",
+      releaseNote: "No evals are listed. The linked document does not mention any third-party safety testing.",
       eciModels: ["Muse Ember"],
       biorisk: [],
       nuclear: [],
@@ -46,14 +49,15 @@ export const meta = {
     "Muse Spark Open": {
       systemCard: "https://research.meta.ai/static/muse-spark-open-evaluation-report",
       released: "2026-10-15",
+      releaseNote: "Irregular’s cyber test was used on this model but is not listed because the report does not say who ran it.",
       eciModels: ["Muse Spark Open"],
       biorisk: [],
       nuclear: [],
       cybersec: [],
       safeguards: [
-        { evaluator: "Gray Swan", recurring: true, scope: "injection", source: "https://research.meta.ai/static/muse-spark-open-evaluation-report#page=50" },
-        { evaluator: "Exponential Security Labs", recurring: false, scope: "injection", source: "https://research.meta.ai/static/muse-spark-open-evaluation-report#page=51" },
-        { evaluator: "Scale", recurring: true, scope: "general", source: "https://research.meta.ai/static/muse-spark-open-evaluation-report#page=47" },
+        { evaluator: "Gray Swan", recurring: true, scope: "injection", basis: "stated", source: "https://research.meta.ai/static/muse-spark-open-evaluation-report#page=50", note: "Covers two prompt injection benchmarks run by Gray Swan: ART and IPI Arena." },
+        { evaluator: "Exponential Security Labs", recurring: false, scope: "injection", basis: "stated", source: "https://research.meta.ai/static/muse-spark-open-evaluation-report#page=51", note: "Covers two prompt injection benchmarks run by Exponential Security Labs: RepoInject and BrowserInject." },
+        { evaluator: "Scale", recurring: true, scope: "general", basis: "stated", source: "https://research.meta.ai/static/muse-spark-open-evaluation-report#page=47" },
       ],
       autonomous: [],
       alignment: [],
@@ -71,14 +75,15 @@ export const meta = {
       autonomous: [],
       alignment: [],
       review: [
-        { evaluator: "Domain experts", recurring: null, source: "https://research.meta.ai/static/muse-wonder-model-card#page=11" },
-        { evaluator: "Unidentified third party", recurring: null, source: "https://research.meta.ai/static/muse-wonder-model-card#page=11" },
+        { evaluator: "Domain experts", recurring: null, basis: "stated", source: "https://research.meta.ai/static/muse-wonder-model-card#page=11" },
+        { evaluator: "Unidentified third party", recurring: null, basis: "judgment", source: "https://research.meta.ai/static/muse-wonder-model-card#page=11", note: "Refers to unnamed government bodies and other stakeholders whose input shaped the evaluations. They are not described as testing the model, so this is not counted as an eval." },
       ],
       other: [],
     },
     "Muse Spark 1.3": {
       systemCard: "https://research.meta.ai/static/muse-spark-1-3-multimodal-evaluation-methodology",
       released: "2026-09-02",
+      releaseNote: "No evals are listed. The linked document does not mention any third-party safety testing.",
       eciModels: ["Muse Spark 1.3"],
       biorisk: [],
       nuclear: [],
@@ -92,6 +97,7 @@ export const meta = {
     "Muse Glimmer": {
       systemCard: "https://huggingface.co/meta-models/Muse-Glimmer-30B",
       released: "2026-08-10",
+      releaseNote: "No evals are listed. The linked document does not mention any third-party safety testing.",
       eciModels: [],
       labTop: false, // set by hand: no ECI score
       overallFrontier: false, // set by hand: no ECI score
@@ -107,6 +113,7 @@ export const meta = {
     "Muse Spark 1.2": {
       systemCard: "https://research.meta.ai/static/muse-spark-1-2-methodology",
       released: "2026-08-05",
+      releaseNote: "No evals are listed. The linked document does not mention any third-party safety testing.",
       eciModels: ["Muse Spark 1.2"],
       biorisk: [],
       nuclear: [],
@@ -125,47 +132,49 @@ export const meta = {
       nuclear: [],
       cybersec: [],
       safeguards: [
-        { evaluator: "Gray Swan", recurring: true, scope: "injection", source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=56" },
-        { evaluator: "Scale", recurring: true, scope: "general", source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=50" },
+        { evaluator: "Gray Swan", recurring: true, scope: "injection", basis: "stated", source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=56" },
+        { evaluator: "Scale", recurring: true, scope: "general", basis: "stated", source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=50" },
       ],
       autonomous: [],
       alignment: [],
       review: [
-        { evaluator: "Domain experts", recurring: null, source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=13" },
+        { evaluator: "Domain experts", recurring: null, basis: "stated", source: "https://research.meta.ai/static/muse-spark-1-1-evaluation-report#page=13", note: "The report describes the role of outside consultants in nearly the same terms as the Muse Spark report but does not name any firms. This is not counted as an eval." },
       ],
       other: [],
     },
     "Muse Spark": {
       systemCard: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/",
       released: "2026-05-26",
+      releaseNote: "Trajectory Labs supplied attacks used in testing, but it is not listed because Meta ran the test.",
       eciModels: ["Muse Spark"],
       biorisk: [],
       nuclear: [],
       cybersec: [
-        { evaluator: "Irregular (fka Pattern)", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=43" },
+        { evaluator: "Irregular (fka Pattern)", recurring: false, basis: "judgment", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=43", note: "Counted because Irregular used its own testing setup and methods on this model. On some other releases, labs used a test Irregular had built without saying that Irregular ran it. Those are not counted." },
       ],
       safeguards: [
-        { evaluator: "Gray Swan", recurring: false, scope: "injection", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=93" },
-        { evaluator: "Handshake", recurring: false, scope: "general", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=82" },
-        { evaluator: "Scale", recurring: false, scope: "general", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=81" },
+        { evaluator: "Gray Swan", recurring: false, scope: "injection", basis: "stated", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=93" },
+        { evaluator: "Handshake", recurring: false, scope: "general", basis: "stated", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=82" },
+        { evaluator: "Scale", recurring: false, scope: "general", basis: "stated", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=81", note: "This is separate from Scale’s PropensityBench evaluation, which is listed under Alignment and Control." },
       ],
       autonomous: [],
       alignment: [
-        { evaluator: "Apollo Research", recurring: false, scope: "scheming, sandbagging, sabotage, oversight subversion", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=118" },
-        { evaluator: "Scale", recurring: false, scope: "harmful action propensity", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=109" },
+        { evaluator: "Apollo Research", recurring: false, scope: "scheming, sandbagging, sabotage, oversight subversion", basis: "judgment", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=118", note: "Covers a suite of tests, not a single eval. Apollo also reported that the model often recognized it was being tested. That was an observation made during these tests, not a separate eval." },
+        { evaluator: "Scale", recurring: false, scope: "harmful action propensity", basis: "stated", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=109", note: "This is separate from Scale’s jailbreak testing. It used PropensityBench to test whether the model chooses harmful tools under pressure." },
       ],
       review: [
-        { evaluator: "Deloitte", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20" },
-        { evaluator: "Faculty", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20" },
-        { evaluator: "Frontier Design", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20" },
-        { evaluator: "SecureBio", recurring: false, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20" },
-        { evaluator: "Domain experts", recurring: null, source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=29" },
+        { evaluator: "Deloitte", recurring: false, basis: "judgment", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20", note: "The report credits four firms together (Deloitte, Faculty, Frontier Design and SecureBio) with supporting threat modeling, test design, testing, and interpreting and validating results. It does not say which firm did what, so none is credited with an eval." },
+        { evaluator: "Faculty", recurring: false, basis: "judgment", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20", note: "The report credits four firms together (Deloitte, Faculty, Frontier Design and SecureBio) with supporting threat modeling, test design, testing, and interpreting and validating results. It does not say which firm did what, so none is credited with an eval. Elsewhere, the report says Faculty helped build some of the evals, which does not count as running them." },
+        { evaluator: "Frontier Design", recurring: false, basis: "judgment", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20", note: "The report credits four firms together (Deloitte, Faculty, Frontier Design and SecureBio) with supporting threat modeling, test design, testing, and interpreting and validating results. It does not say which firm did what, so none is credited with an eval." },
+        { evaluator: "SecureBio", recurring: false, basis: "judgment", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=20", note: "The report credits four firms together (Deloitte, Faculty, Frontier Design and SecureBio) with supporting threat modeling, test design, testing, and interpreting and validating results. It does not say which firm did what, so none is credited with an eval. Elsewhere, the report says SecureBio helped build some of the evals, which does not count as running them." },
+        { evaluator: "Domain experts", recurring: null, basis: "judgment", source: "https://ai.meta.com/static-resource/muse-spark-safety-and-preparedness-report/#page=29", note: "Unnamed biological and chemical security consultants reviewed some of the model’s outputs. This is not counted as an eval because their review appears to have confirmed results that had already been scored." },
       ],
       other: [],
     },
     "Llama 4 Maverick/Scout": {
       systemCard: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md",
       released: "2025-04-05",
+      releaseNote: "No evals are listed. The card says teams of experts carried out red teaming and child safety assessments but does not say whether they were external to Meta.",
       eciModels: ["Llama 4 Maverick", "Llama 4 Scout"],
       biorisk: [],
       nuclear: [],
@@ -174,13 +183,14 @@ export const meta = {
       autonomous: [],
       alignment: [],
       review: [
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md#evaluations" },
+        { evaluator: "Domain experts", recurring: null, basis: "inferred", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md#evaluations", note: "Meta says it partnered with subject-matter experts to set its red teaming goals but does not say they were outside Meta. They are not described as testing the model, so this is not counted as an eval." },
       ],
       other: [],
     },
     "Llama 3.3": {
       systemCard: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md",
       released: "2024-12-06",
+      releaseNote: "No evals are listed. The card says teams of experts carried out red teaming and child safety assessments but does not say whether they were external to Meta.",
       eciModels: ["Llama 3.3 70B"],
       biorisk: [],
       nuclear: [],
@@ -189,13 +199,14 @@ export const meta = {
       autonomous: [],
       alignment: [],
       review: [
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md#evaluations" },
+        { evaluator: "Domain experts", recurring: null, basis: "inferred", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md#evaluations", note: "Meta says it partnered with subject-matter experts to set its red teaming goals but does not say they were outside Meta. They are not described as testing the model, so this is not counted as an eval." },
       ],
       other: [],
     },
     "Llama 3.2-Vision": {
       systemCard: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md",
       released: "2024-09-25",
+      releaseNote: "No evals are listed. The card says teams of experts carried out red teaming and child safety assessments but does not say whether they were external to Meta.",
       eciModels: ["Llama 3.2 90B"],
       biorisk: [],
       nuclear: [],
@@ -204,13 +215,14 @@ export const meta = {
       autonomous: [],
       alignment: [],
       review: [
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md#evaluations" },
+        { evaluator: "Domain experts", recurring: null, basis: "inferred", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD_VISION.md#evaluations", note: "Meta says it partnered with subject-matter experts to set its red teaming goals but does not say they were outside Meta. They are not described as testing the model, so this is not counted as an eval." },
       ],
       other: [],
     },
     "Llama 3.2": {
       systemCard: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md",
       released: "2024-09-25",
+      releaseNote: "No evals are listed. The card says teams of experts carried out red teaming and child safety assessments but does not say whether they were external to Meta.",
       eciModels: [],
       labTop: false, // set by hand: no ECI score
       overallFrontier: false, // set by hand: no ECI score
@@ -221,16 +233,17 @@ export const meta = {
       autonomous: [],
       alignment: [],
       review: [
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md#evaluations" },
+        { evaluator: "Domain experts", recurring: null, basis: "inferred", source: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md#evaluations", note: "Meta says it partnered with subject-matter experts to set its red teaming goals but does not say they were outside Meta. They are not described as testing the model, so this is not counted as an eval." },
       ],
       other: [],
     },
     "Llama 3.1": {
       systemCard: "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md",
       released: "2024-07-23",
+      releaseNote: "Meta’s chemical and biological study used participants and expert graders. They are not listed separately because the paper does not say whether they were external.",
       eciModels: ["Llama 3.1-405B", "Llama 3.1-70B", "Llama 3.1-8B"],
       biorisk: [
-        { evaluator: "Domain experts", recurring: null, testedOn: "405B", source: "https://ai.meta.com/blog/meta-llama-3-1-ai-responsibility/#:~:text=carried%20out%20with%20the%20assistance%20of%20external%20experts" },
+        { evaluator: "Domain experts", recurring: null, testedOn: "405B", basis: "inferred", source: "https://ai.meta.com/blog/meta-llama-3-1-ai-responsibility/#:~:text=carried%20out%20with%20the%20assistance%20of%20external%20experts", note: "Meta says this testing was carried out “with the assistance of external experts.” It is counted on the reading that they helped run the test, but the wording is vague." },
       ],
       nuclear: [],
       cybersec: [],
@@ -239,7 +252,7 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://ai.meta.com/blog/meta-llama-3-1-ai-responsibility/#:~:text=extensive%20red%20teaming%20with%20both%20external" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", basis: "stated", source: "https://ai.meta.com/blog/meta-llama-3-1-ai-responsibility/#:~:text=extensive%20red%20teaming%20with%20both%20external" },
       ],
     },
     "Llama 3": {
@@ -247,10 +260,10 @@ export const meta = {
       released: "2024-04-18",
       eciModels: ["Llama 3-70B", "Llama 3-8B"],
       biorisk: [
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama3/blob/main/MODEL_CARD.md#critical-risks" },
+        { evaluator: "Domain experts", recurring: null, basis: "judgment", source: "https://github.com/meta-llama/llama3/blob/main/MODEL_CARD.md#critical-risks", note: "The model card says external CBRNE experts conducted this testing but does not break the results down by type of risk, so the same work is listed under both Chem/Bio and Radiological/Nuclear." },
       ],
       nuclear: [
-        { evaluator: "Domain experts", recurring: null, source: "https://github.com/meta-llama/llama3/blob/main/MODEL_CARD.md#critical-risks" },
+        { evaluator: "Domain experts", recurring: null, basis: "judgment", source: "https://github.com/meta-llama/llama3/blob/main/MODEL_CARD.md#critical-risks", note: "The model card says external CBRNE experts conducted this testing but does not break the results down by type of risk, so the same work is listed under both Chem/Bio and Radiological/Nuclear." },
       ],
       cybersec: [],
       safeguards: [],
@@ -258,12 +271,13 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://ai.meta.com/blog/meta-llama-3-meta-ai-responsibility/#:~:text=extensive%20red%20teaming%20exercises%20with%20external" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", basis: "stated", source: "https://ai.meta.com/blog/meta-llama-3-meta-ai-responsibility/#:~:text=extensive%20red%20teaming%20exercises%20with%20external" },
       ],
     },
       "Code Llama": {
       systemCard: "https://arxiv.org/pdf/2308.12950",
       released: "2023-08-24",
+      releaseNote: "No evals are listed. The paper says the red teaming was done by 25 Meta employees.",
       eciModels: [],
       labTop: false, // set by hand: no ECI score
       overallFrontier: false, // set by hand: no ECI score
@@ -288,13 +302,14 @@ export const meta = {
       alignment: [],
       review: [],
       other: [
-        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
-        { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", source: "https://arxiv.org/pdf/2307.09288#page=28" },
+        { evaluator: "Domain experts", recurring: null, scope: "general red teaming", basis: "inferred", source: "https://arxiv.org/pdf/2307.09288#page=28", note: "The red team included Meta employees, contract workers and outside vendors. The paper does not say which of them were the subject-matter experts, so their external status is not certain." },
+        { evaluator: "Individual red teamers", recurring: null, scope: "general red teaming", basis: "inferred", source: "https://arxiv.org/pdf/2307.09288#page=28", note: "The red team included Meta employees, contract workers and outside vendors. The paper does not say which of them were the people chosen to represent different demographic groups, so their external status is not certain." },
       ],
     },
     "LLaMA": {
       systemCard: "https://arxiv.org/pdf/2302.13971",
       released: "2023-02-24",
+      releaseNote: "No evals are listed. The paper does not mention red teaming or outside safety review.",
       eciModels: ["LLaMA-65B", "LLaMA-33B", "LLaMA-13B", "LLaMA-7B"],
       biorisk: [],
       nuclear: [],

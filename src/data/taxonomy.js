@@ -51,6 +51,17 @@ export const testCategories = [
 ];
 
 /**
+ * How directly the source supports an entry. Entries set `basis` to one of these ids;
+ * an entry with no `basis` shows as "Not yet reviewed".
+ */
+export const basisLabels = {
+  stated: { name: "Stated in source", description: "The source directly supports this entry." },
+  judgment: { name: "Judgment call", description: "The source could reasonably be classified differently." },
+  inferred: { name: "Inferred", description: "The source does not explicitly state a key fact, so I inferred it." },
+  unreviewed: { name: "Under review", description: "Currently assessing the basis for this entry." },
+};
+
+/**
  * Evaluator configuration
  * - color: Accent color on the dashboard (evaluator buttons and pill borders)
  * - type: "private" | "public" | "other"
@@ -93,7 +104,7 @@ export const evaluators = {
   "US CAISSI (fka CAISI/AISI)": { color: "#006820", type: "public" },
 
   "Domain experts": { color: "#6a2590", type: "other" },
-  "Individual red teamers": { color: "#8a2525", type: "other" },
+  "Individual red teamers": { color: "#D2042D", type: "other" },
   "Uplift trial participants": { color: "#287818", type: "other" },
   "Unidentified third party": { color: "#505050", type: "other" },
 };

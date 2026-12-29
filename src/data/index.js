@@ -10,6 +10,8 @@
  *     ([] if Epoch hasn't scored it). "Lab's top model" and "Overall frontier" are
  *     worked out from these in src/eci.js
  *   - labTop / overallFrontier: optional, set by hand when there is no ECI score
+ *   - releaseNote: optional. Shown under the release's name, e.g. to explain why it has no
+ *     entries or why something in its documentation is not listed
  * - To add a test engagement: Add an entry to the appropriate category array
  * - The "recurring" flag indicates whether this evaluator had prior engagements with the lab
  *   as of this model's release (true = worked together before, false = first engagement,
@@ -22,6 +24,10 @@
  *   - scope: what was tested within the category, e.g. "cyber", "bio", "injection"
  *   - testedOn: which model was tested, for system cards that cover several models.
  *     "Unspecified" = the source doesn't say. Leave it out if not yet checked.
+ *   - basis: "stated", "judgment", or "inferred" (see basisLabels in taxonomy.js). Leave it
+ *     out if not yet checked; the entry then shows as "Not yet reviewed"
+ *   - note: an assumption or anything else visitors should know. Use curly quotes inside
+ *     the text, since straight double quotes would end it
  */
 
 import { anthropic } from './labs/anthropic';
@@ -32,6 +38,6 @@ import { xai } from './labs/xai';
 
 export const labsData = { anthropic, google, meta, openai, xai };
 
-export { testCategories, evaluators, evaluatorOrder } from './taxonomy';
+export { testCategories, evaluators, evaluatorOrder, basisLabels } from './taxonomy';
 export { siteConfig } from './site';
 export { analysisContent } from './analysis';

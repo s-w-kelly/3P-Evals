@@ -4,9 +4,9 @@
 export const siteConfig = {
   title: "3P Eval Monitor",
   subtitle: "Tracking frontier AI labs’ third-party engagement for pre-deployment safety evaluations",
-  lastUpdated: "12/22/2026",
+  lastUpdated: "12/29/2026",
   notesFull: `
-  <p>The dashboard below reflects all publicly disclosed third-party safety evaluations I have found for major AI models released since 2023.</p>
+  <p>The dashboard below reflects all publicly disclosed third-party safety evaluations for major AI models released since 2023.</p>
   <br>
   <p>Scope/definitions:</p>
 
@@ -26,16 +26,16 @@ export const siteConfig = {
       (e.g., autonomous capabilities, CBRN knowledge/uplift, cybersecurity, etc.) performed by someone not permanently employed by the model developer.
       <ul>
         <li>
-          This dashboard does not include third-party evals measuring pure performance in everyday tasks like language, math, coding, etc. (e.g., Epoch evaluating Grok 4’s math capabilities). However, it does include third-party evals measuring performance for purposes of making a risk classification (e.g., Anthropic’s Responsible Scaling Policy, Google DeepMind’s Frontier Safety Framework, OpenAI’s Preparedness Framework).
+          This dashboard does not include third-party evals measuring pure performance in everyday tasks like language, math, coding, etc. (e.g., Epoch evaluating Grok 4’s math capabilities). However, it does include third-party evals measuring performance for purposes of making a risk classification (e.g., under Anthropic’s Responsible Scaling Policy, Google DeepMind’s Frontier Safety Framework, OpenAI’s Preparedness Framework).
         </li>
         <li>
-          <strong>This dashboard does not include evals designed in whole or in part by a third party but executed by the lab.</strong> The third party must have performed or meaningfully facilitated the eval. The one exception is the External Review category (see below), which is tracked separately and not counted as an eval. Reviewing model outputs (transcripts, etc.) counts as meaningful facilitation if the reviewer’s judgment determines the eval’s result. Merely advising on eval design or thresholds, or reviewing a lab’s conclusions, is External Review.
+          <strong>This dashboard does not include evals designed in whole or in part by a third party but executed by the lab.</strong> The third party must have performed or meaningfully facilitated the eval. The one exception is the External Review category (see below), which counts advisory engagements but is tracked separately and not counted as an eval. Reviewing model outputs (transcripts, etc.) counts as meaningful facilitation if the reviewer’s judgment determines the eval’s result. Merely advising on eval design or thresholds, or reviewing a lab’s conclusions, is (at most) External Review.
         </li>
         <li>
-          This dashboard does not include crowd workers, or pilot users who only gave general feedback.
+          This dashboard does not include crowd workers or pilot users who only gave general feedback.
         </li>
         <li>
-          Third parties whose role was merely to supply red teamers or uplift trial participants (i.e., as a sort of vendor or staffing intermediary) are not reflected in the chart. The people they supplied are listed instead (e.g., as individual red teamers).
+          Third parties whose role was merely to supply red teamers or uplift trial participants (i.e., as a vendor or staffing intermediary) are not reflected in the chart. The people they supplied are listed instead (e.g., as individual red teamers).
         </li>
       </ul>
     </li>
@@ -44,16 +44,16 @@ export const siteConfig = {
   <p>Dashboard explanation:</p>
   <ul>
     <li>
-      Across the top, each lab has a dropdown listing all releases within scope (major large language models released since 2023), roughly newest to oldest. Switching to <strong>Lab focus</strong> shows all of one lab’s releases side by side.
+      Across the top, each lab has a dropdown listing all releases within scope (major large language models released since 2023), from newest to oldest. Switching to <strong>Lab focus</strong> shows all of one lab’s releases side by side.
       <ul>
         <li>
-          A <strong>release</strong> is usually one system card (or whatever equivalent model documentation a lab releases), so models covered by the same card are grouped together. E.g., Claude Opus 4 and Sonnet 4 were discussed in one system card, so they show up together in the dropdown. Same for Gemini 2.X models, o3/o4-mini, etc. The exception is models that share a document but came out on different dates (e.g., GPT-6 Astra and GPT-6 Sol/Luna), which are listed separately.
+          A <strong>release</strong> is usually one system card (or whatever equivalent model documentation a lab releases), so models covered by the same card are grouped together. E.g., Claude Opus 5.6 and Sonnet 5.6 were discussed in one system card, so they show up together in the dropdown. Same for Gemini 2.X models, GPT-5.6 Sol/Terra/Luna, etc. The exception is models that share a document but came out on different dates (e.g., GPT-6 Astra and GPT-6 Sol/Luna), which are listed separately.
         </li>
         <li>
-          Below the dropdown is a link to the relevant documentation for the selected release (system card, blog post, technical paper, etc.).
+          Below the dropdown is a link to the relevant documentation for the selected release (system card, blog post, technical paper, etc.). Some releases also have a <strong>release note</strong> explaining why nothing is listed or why something in the documentation was left out.
         </li>
         <li>
-          In Lab focus, a <strong>Lab’s top model</strong> tag means the release scored higher on the <a href="https://epoch.ai/eci" target="_blank" rel="noopener noreferrer">Epoch Capabilities Index</a> (ECI) than anything that lab had released before. An <strong>Overall frontier</strong> tag means it was within 5 ECI points of the best model from any lab at the time. Releases without an ECI score are tagged as “frontier” or “non-frontier” by hand. ECI data is from Epoch AI (CC BY 4.0).
+          In Lab focus, a <strong>Lab’s top model</strong> tag means the release scored higher on the <a href="https://epoch.ai/eci" target="_blank" rel="noopener noreferrer">Epoch Capabilities Index</a> (ECI) than anything that lab had released before. An <strong>Overall frontier</strong> tag means it was within 5 ECI points of the best model from any lab at the time. Releases without an ECI score are tagged as “frontier” or “non-frontier” by hand.
         </li>
       </ul>      
     </li>
@@ -76,13 +76,13 @@ export const siteConfig = {
           <strong>Other</strong> covers general red teaming with no single focus, plus areas with few evals so far, such as manipulation and model welfare.
         </li>
         <li>
-          Each cell lists the third parties that performed that type of eval for that release. A party can appear more than once if it ran separate evals.
+          Each cell lists the third parties that performed that type of eval for that release. If a party ran separate evals of that type, the number is shown next to its name (e.g., “×2”). An evaluation is one third party’s contribution to one eval, so an eval involving several third parties counts once for each.
         </li>
         <li>
-          Text under a party’s name shows what was tested within that category (e.g., cyber or bio safeguards) and, where the system card covers several models, which model was tested. “Model not specified” means the source does not say. If a release covers several models and none is named, I have left this area blank.
+          Clicking on a party opens a panel showing what was tested within that category (e.g., cyber or bio safeguards), any notes, and a link to the source I used (i.e., the system card, blog post, or paper discussing that release and evals performed on it). Where the system card covers several models, the panel also shows which model was tested. “Model not specified” means the source does not say. If a release covers several models and none is named, I have left this out. Many evals were run on pre-release versions, which may differ from the released model.
         </li>
         <li>
-          Clicking on the party will send you to the source I used to determine this info (i.e., the system card, blog post, or paper discussing that release and evals performed on it).
+          The panel also shows the <strong>basis</strong> for each entry: <strong>Stated in source</strong>, <strong>Judgment call</strong> (the source could reasonably be classified differently), <strong>Inferred</strong> (the source does not state a key fact, so I inferred it), or <strong>Not yet reviewed</strong>. Parties with an inferred entry have a diamond next to their name. Where it was too unclear whether a third party performed an eval, I generally left it out.
         </li>
         <li>
           Dots next to the name of the third party denote a <strong>recurring engagement</strong> (i.e., that party has performed evals for that lab before, as of that release). Not tracked for unnamed individuals or organizations.
