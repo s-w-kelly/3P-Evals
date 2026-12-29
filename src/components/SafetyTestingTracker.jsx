@@ -119,6 +119,15 @@ export default function SafetyTestingTracker() {
     return false;
   });
 
+  // Revision notice: dismissible, but only for the current browser session
+  const [noticeOpen, setNoticeOpen] = useState(() => {
+    try { return sessionStorage.getItem('revisionNoticeDismissed') !== 'true'; } catch { return true; }
+  });
+  const dismissNotice = () => {
+    setNoticeOpen(false);
+    try { sessionStorage.setItem('revisionNoticeDismissed', 'true'); } catch { /* storage unavailable */ }
+  };
+
   const notesFull = siteConfig?.notesFull || "";
 
   useEffect(() => {
@@ -296,6 +305,19 @@ export default function SafetyTestingTracker() {
 
   return (
     <div className="stt">
+      {noticeOpen && (
+        <div className="stt-notice no-print" role="status">
+          <div className="stt-bar-inner">
+            <p>
+              <strong>Note:</strong> This site is currently undergoing substantial revisions.
+              Some data and features may be incomplete or change without notice.
+            </p>
+            <button className="stt-notice-close" onClick={dismissNotice} aria-label="Dismiss notice">
+              ×
+            </button>
+          </div>
+        </div>
+      )}
       {/* Site bar: wordmark, tabs, theme toggle */}
       <div className="stt-sitebar no-print">
         <div className="stt-bar-inner">
