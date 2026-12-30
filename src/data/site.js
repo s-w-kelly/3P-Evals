@@ -26,7 +26,7 @@ export const siteConfig = {
       (e.g., autonomous capabilities, CBRN knowledge/uplift, cybersecurity, etc.) performed by someone not permanently employed by the model developer.
       <ul>
         <li>
-          This dashboard does not include third-party evals measuring pure performance in everyday tasks like language, math, coding, etc. (e.g., Epoch evaluating Grok 4’s math capabilities). However, it does include third-party evals measuring performance for purposes of making a risk classification (e.g., under Anthropic’s Responsible Scaling Policy, Google DeepMind’s Frontier Safety Framework, OpenAI’s Preparedness Framework).
+          This dashboard does not include third-party evals measuring pure performance in everyday tasks like language, math, coding, etc. (e.g., Epoch evaluating GPT-Ada’s math capabilities). However, it does include third-party evals measuring performance for purposes of making a risk classification (e.g., under Anthropic’s Responsible Scaling Policy, Google DeepMind’s Frontier Safety Framework, OpenAI’s Preparedness Framework).
         </li>
         <li>
           <strong>This dashboard does not include evals designed in whole or in part by a third party but executed by the lab.</strong> The third party must have performed or meaningfully facilitated the eval. The one exception is the External Review category (see below), which counts advisory engagements but is tracked separately and not counted as an eval. Reviewing model outputs (transcripts, etc.) counts as meaningful facilitation if the reviewer’s judgment determines the eval’s result. Merely advising on eval design or thresholds, or reviewing a lab’s conclusions, is (at most) External Review.
@@ -36,6 +36,9 @@ export const siteConfig = {
         </li>
         <li>
           Third parties whose role was merely to supply red teamers or uplift trial participants (i.e., as a vendor or staffing intermediary) are not reflected in the chart. The people they supplied are listed instead (e.g., as individual red teamers).
+        </li>
+        <li>
+          In general, I look for explicit language that a third party was involved (e.g., evaluators described as “external” or “third-party”), presuming that labs know how to specify a third party when they are in fact a third party (this is usually true). Language describing how experts or red-teamers were “contracted” (or similar) can support an inference that they are third parties. Beyond that, I erred on the side of not including an eval where the explicit language and context clues in the model cards did not make clear whether the eval was performed by a third party. I included release notes where there were close calls on exclusions, and notes within individual entries where there were close calls/inferences on inclusions. 
         </li>
       </ul>
     </li>

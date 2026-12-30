@@ -86,6 +86,7 @@ export const evaluators = {
   "Haize Labs": { color: "#555555", type: "private" },
   "Handshake": { color: "#d3fb52", type: "private" },
   "Irregular (fka Pattern)": { color: "#3a3a3a", type: "private" },
+  "Lysios": { color: "#440d16", type: "private" },
   "Meridian Labs": { color: "#0284c7", type: "private" },
   "METR": { color: "#4a7a45", type: "private" },
   "Microsoft": { color: "#b83a10", type: "private" },
@@ -114,7 +115,7 @@ export const evaluators = {
  * Evaluators will appear in this order in the Key Evaluators section
  */
 export const evaluatorOrder = {
-  private: ["10a Labs", "ALICE", "Andon Labs", "Apollo Research", "Deloitte", "Dyno Therapeutics", "Eleos", "Epoch AI", "Exponential Security Labs", "Faculty", "FAR.AI", "Frontier Design", "Gray Swan", "Haize Labs", "Handshake", "Irregular (fka Pattern)", "Meridian Labs", "METR", "Microsoft", "pattrn.ai", "Redwood Research", "Scale", "SecureBio", "Sequitur Research", "Signature Science", "Trajectory Labs", "Vals AI", "Virtue AI"],
+  private: ["10a Labs", "ALICE", "Andon Labs", "Apollo Research", "Deloitte", "Dyno Therapeutics", "Eleos", "Epoch AI", "Exponential Security Labs", "Faculty", "FAR.AI", "Frontier Design", "Gray Swan", "Haize Labs", "Handshake", "Irregular (fka Pattern)", "Lysios", "Meridian Labs", "METR", "Microsoft", "pattrn.ai", "Redwood Research", "Scale", "SecureBio", "Sequitur Research", "Signature Science", "Trajectory Labs", "Vals AI", "Virtue AI"],
   public: ["NNSA", "UK AISI", "US CAISSI (fka CAISI/AISI)"],
   other: ["Domain experts", "Individual red teamers", "Uplift trial participants", "Unidentified third party"],
 };
