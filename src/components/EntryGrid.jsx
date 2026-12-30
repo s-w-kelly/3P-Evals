@@ -155,6 +155,14 @@ function EntryDetail({ test }) {
         {sourceLabel(test.source)}
         <ExternalIcon size={10} />
       </a>
+      {test.source2 && (
+        <div>
+          <a className="stt-panel-source" href={test.source2} target="_blank" rel="noopener noreferrer">
+            View second source
+            <ExternalIcon size={10} />
+          </a>
+        </div>
+      )}
     </div>
   );
 }

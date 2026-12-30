@@ -200,7 +200,7 @@ export default function SafetyTestingTracker() {
               tests.some(t => t.scope) ? tests.map(t => t.scope || '-').join('; ') : '',
               tests.some(t => t.testedOn) ? tests.map(t => t.testedOn || '-').join('; ') : '',
               tests.filter(t => t.recurring).map(t => t.evaluator).join('; ') || '',
-              tests.map(t => t.source).join(' | '),
+              tests.map(t => (t.source2 ? `${t.source} ; ${t.source2}` : t.source)).join(' | '),
               tests.map(t => basisOf(t).name).join('; '),
               tests.some(t => t.note) ? tests.map(t => t.note || '-').join(' | ') : '',
               modelData.releaseNote || ''

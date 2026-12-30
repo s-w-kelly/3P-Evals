@@ -26,6 +26,7 @@
  *     "Unspecified" = the source doesn't say. Leave it out if not yet checked.
  *   - basis: "stated", "judgment", or "inferred" (see basisLabels in taxonomy.js). Leave it
  *     out if not yet checked; the entry then shows as "Not yet reviewed"
+ *   - source2: a second source URL, shown as an extra link in the panel
  *   - note: an assumption or anything else visitors should know. Use curly quotes inside
  *     the text, since straight double quotes would end it
  */
